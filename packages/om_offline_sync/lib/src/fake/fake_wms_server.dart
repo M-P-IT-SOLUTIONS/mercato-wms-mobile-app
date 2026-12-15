@@ -11,7 +11,8 @@ import '../wms/wms_entity_types.dart';
 /// In-memory implementation of the WMS part of the sync contract
 /// (`docs/wms-sync-contract.md`). An executable specification of the backend
 /// behavior: used by the tests and by the demo mode of the app (no Open
-/// Mercato needed). The real backend is `backend/mobile_sync`.
+/// Mercato needed). The real backend is the `mobile_sync` module in the
+/// `M-P-IT-SOLUTIONS/mercato-mobile-sync` repository.
 class FakeWmsServer {
   FakeWmsServer({Clock? clock}) : _clock = clock ?? const Clock();
 

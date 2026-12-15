@@ -6,9 +6,10 @@ Mobilna wersja modułu WMS Open Mercato (Flutter 3.41.9), która **działa offli
 wms_mobile/
 ├── lib/                       aplikacja (UI, logowanie, kompozycja usług)
 ├── packages/om_offline_sync/  silnik offline: Drift/SQLite, outbox, SyncEngine, SyncScheduler, obsługa WMS
-├── backend/                   moduł mobile_sync dla Open Mercato (adaptery WMS + skrypty testowe)
 └── docs/                      kontrakty: sync-contract.md (ogólny), wms-sync-contract.md (WMS)
 ```
+
+Serwer (moduł `mobile_sync` z adapterami WMS) jest w osobnym repozytorium: `M-P-IT-SOLUTIONS/mercato-mobile-sync` (gałąź `feat/wms-adapters`).
 
 ## Co potrafi aplikacja
 
@@ -56,14 +57,22 @@ Logowanie: `POST /api/auth/login` (formularz), odświeżanie: `POST /api/auth/se
 
 ## Serwer
 
-Moduł `backend/mobile_sync` kopiuje się do aplikacji Open Mercato jako `apps/mercato/src/modules/mobile_sync/`, dopisuje do `modules.ts` (`{ id: 'mobile_sync', from: '@app' }`), potem `yarn generate` i `yarn db:migrate`. Szczegóły: `backend/README.md`. Konta demo: `admin@acme.com` / `secret`.
+Moduł `mobile_sync` (z adapterami WMS) jest w repozytorium `M-P-IT-SOLUTIONS/mercato-mobile-sync`. Instalacja w aplikacji Open Mercato (potrzebne `gh auth login`):
+
+```bash
+npx create-mercato-module link M-P-IT-SOLUTIONS/mercato-mobile-sync
+yarn db:migrate
+yarn mercato auth sync-role-acls   # nadaje mobile_sync.sync istniejącym rolom
+```
+
+Bez narzędzia: skopiuj `src/modules/mobile_sync` do `apps/mercato/src/modules/`, dopisz `{ id: 'mobile_sync', from: '@app' }` do `modules.ts`, potem `yarn generate`, `yarn db:migrate`, `yarn mercato auth sync-role-acls`. Moduł `wms` musi być włączony. Szczegóły i kontrakt WMS: README i `docs/wms-sync-contract.md` w tamtym repozytorium. Konta demo: `admin@acme.com` / `secret`.
 
 ## Testy
 
 ```bash
 flutter test                                  # aplikacja: logowanie, usługi, offline w całej zmianie, smoke UI
 cd packages/om_offline_sync && dart test      # silnik: scenariusze WMS na FakeWmsServer + testy bazowe
-cd backend && node scripts/mobile-sync-wms-check.mjs http://localhost:3000   # serwer (żywy OM)
+node test/live/mobile-sync-wms-check.mjs http://localhost:3000   # serwer, w repo mercato-mobile-sync (żywy OM)
 OM_LIVE_URL=http://localhost:3000 dart test test/live_om_test.dart           # klient Flutter ↔ żywy OM (w packages/om_offline_sync)
 ```
 

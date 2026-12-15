@@ -209,7 +209,7 @@ Do sprawdzenia na uruchomionym OM (ryzyka, nie blokują kontraktu):
 
 Rdzeń wybiera adapter po `entityType` z rejestru. Dodanie encji z innego modułu OM (np. zlecenia serwisowego) to nowy adapter i wpis w rejestrze; rdzeń i kontrakt zostają bez zmian.
 
-Interfejs adaptera w implementacji (`backend/mobile_sync/lib/types.ts`). Kontrolę wersji, blokadę, mapowanie ID i kursor robi rdzeń, więc adapter jest prosty:
+Interfejs adaptera w implementacji (`src/modules/mobile_sync/lib/types.ts` w repozytorium `M-P-IT-SOLUTIONS/mercato-mobile-sync`). Kontrolę wersji, blokadę, mapowanie ID i kursor robi rdzeń, więc adapter jest prosty:
 
 ```ts
 interface MobileSyncAdapter {

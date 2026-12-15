@@ -3,7 +3,7 @@
 //
 //   OM_LIVE_URL=http://localhost:3000 dart test test/live_om_test.dart
 //
-// Run `node backend/scripts/mobile-sync-wms-check.mjs` once first: it seeds a
+// Run `node test/live/mobile-sync-wms-check.mjs` (repo mercato-mobile-sync) once first: it seeds a
 // warehouse (MSYNC) with an ASN, locations and stock.
 import 'dart:io';
 

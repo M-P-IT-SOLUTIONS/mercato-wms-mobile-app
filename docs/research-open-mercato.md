@@ -294,7 +294,7 @@ Czego nie sprawdzałem: logowania z emulatora Androida (`10.0.2.2`), zachowania 
 | `api/pull/route.ts` | `GET /api/mobile_sync/pull?entityType=&since=&limit=`, uprawnienie `customers.activities.view` |
 | adapter `customerComment.ts` | nowa metoda `pullChanges`: komentarze zmienione po kursorze, rosnąco po `(updated_at, id)` |
 
-**Test na żywo** (`backend/scripts/mobile-sync-pull-check.mjs`):
+**Test na żywo** (`test/live/mobile-sync-pull-check.mjs` (repozytorium `M-P-IT-SOLUTIONS/mercato-mobile-sync`)):
 
 | # | Scenariusz | Wynik |
 |---|---|---|
