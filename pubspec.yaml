@@ -1,0 +1,33 @@
+name: wms_mobile
+description: >-
+  Offline-first mobile WMS for Open Mercato: warehouse receiving, putaway,
+  stock moves and cycle counts that keep working without a connection and
+  synchronize through the mobile_sync module.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  om_offline_sync:
+    path: packages/om_offline_sync
+  provider: ^6.1.5+1
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  dio: ^5.11.1
+  connectivity_plus: ^7.3.2
+  flutter_secure_storage: ^11.2.0
+  path_provider: ^2.1.6
+  mobile_scanner: ^7.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
