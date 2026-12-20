@@ -8,6 +8,22 @@ import '../api/sync_api.dart';
 import '../model/enums.dart';
 import '../wms/wms_entity_types.dart';
 
+/// Feature ids checked by [FakeWmsServer] (the same names as in Open Mercato).
+abstract final class WmsPermission {
+  static const view = 'wms.view';
+  static const managePutaway = 'wms.manage_putaway';
+  static const adjustInventory = 'wms.adjust_inventory';
+  static const receiveInventory = 'wms.receive_inventory';
+  static const cycleCount = 'wms.cycle_count';
+  static const manageAsn = 'wms.manage_asn';
+
+  /// A warehouse floor worker: works on tasks assigned to them.
+  static const operator = {view, adjustInventory, receiveInventory, cycleCount};
+
+  /// A supervisor: additionally hands out and cancels putaway tasks.
+  static const manager = {...operator, managePutaway, manageAsn};
+}
+
 /// In-memory implementation of the WMS part of the sync contract
 /// (`docs/wms-sync-contract.md`). An executable specification of the backend
 /// behavior: used by the tests and by the demo mode of the app (no Open
@@ -23,6 +39,16 @@ class FakeWmsServer {
 
   /// Id of the user behind the token (`performedBy`, `assign` default).
   String userId = 'user-1';
+
+  /// Features of that user. Default: a floor operator, who cannot `assign` or
+  /// `cancel` putaway tasks and may `start` / `complete` only tasks assigned
+  /// to them. Use [WmsPermission.manager] for a supervisor.
+  Set<String> permissions = {...WmsPermission.operator};
+
+  /// Who new putaway tasks (created by receiving) are assigned to. `null` =
+  /// unassigned, as in Open Mercato (a supervisor hands them out). The demo
+  /// sets it to the demo operator, so that there is no supervisor to wait for.
+  String? assignNewPutawayTo;
 
   /// Number of operations actually executed (replays are not counted).
   int executedOps = 0;
@@ -195,6 +221,11 @@ class FakeWmsServer {
 
   // ----------------------------------------------------------- putaway --
 
+  OperationResult _forbidden(PushOperation op, String what) =>
+      _rejected(op, 'FORBIDDEN', 'Missing permission for $what');
+
+  bool _can(String feature) => permissions.contains(feature);
+
   OperationResult _putaway(PushOperation op) {
     if (op.opType != OpType.update) {
       return _rejected(op, 'UNSUPPORTED_OP', 'Only actions are supported');
@@ -210,17 +241,27 @@ class FakeWmsServer {
     final status = f['status'] as String;
     final live =
         status == PutawayStatus.open || status == PutawayStatus.inProgress;
+    final manager = _can(WmsPermission.managePutaway);
+    final mine = f['assignedTo'] == userId;
     switch (op.payload['action']) {
       case WmsCommand.assign:
+        if (!manager) return _forbidden(op, 'assigning putaway tasks');
         if (!live) return _conflict(op, rec, 'STATE_CONFLICT');
         f['assignedTo'] = op.payload['assignedTo'] ?? userId;
       case WmsCommand.start:
+        if (!manager && !(_can(WmsPermission.adjustInventory) && mine)) {
+          return _forbidden(op, 'starting this putaway task');
+        }
         if (!live) return _conflict(op, rec, 'STATE_CONFLICT');
         f['status'] = PutawayStatus.inProgress;
       case WmsCommand.cancel:
+        if (!manager) return _forbidden(op, 'cancelling putaway tasks');
         if (!live) return _conflict(op, rec, 'STATE_CONFLICT');
         f['status'] = PutawayStatus.cancelled;
       case WmsCommand.complete:
+        if (!_can(WmsPermission.adjustInventory) || !(manager || mine)) {
+          return _forbidden(op, 'completing this putaway task');
+        }
         if (!live) return _conflict(op, rec, 'STATE_CONFLICT');
         final qty = (op.payload['confirmedQuantity'] as num).toDouble();
         final taskQty = (f['quantity'] as num).toDouble();
@@ -231,6 +272,9 @@ class FakeWmsServer {
         final variant = f['catalogVariantId'] as String;
         final lot = (op.payload['lotId'] ?? f['lotId']) as String?;
         final target = op.payload['targetLocationId'] as String;
+        final performedAt =
+            (op.payload['performedAt'] as String?) ??
+            _clock.now().toUtc().toIso8601String();
         final error = _move(
           warehouse,
           f['sourceLocationId'] as String,
@@ -246,13 +290,18 @@ class FakeWmsServer {
         f
           ..['status'] = PutawayStatus.done
           ..['targetLocationId'] = target
-          ..['quantity'] = qty;
+          ..['quantity'] = qty
+          ..['resultMovementId'] = 'mov-$_movementCounter'
+          ..['completedAt'] = performedAt;
         if (taskQty - qty > 0.000001) {
           upsert(WmsEntityTypes.putawayTask, '${op.entityId}-residual', {
             ...f,
             'status': PutawayStatus.open,
             'quantity': taskQty - qty,
             'targetLocationId': null,
+            'createdAt': _clock.now().toUtc().toIso8601String(),
+            'resultMovementId': null,
+            'completedAt': null,
           });
         }
       default:
@@ -332,8 +381,11 @@ class FakeWmsServer {
           'serialNumber': null,
           'quantity': apply,
           'status': PutawayStatus.open,
-          'assignedTo': null,
+          'assignedTo': assignNewPutawayTo,
           'priority': 5,
+          'createdAt': _clock.now().toUtc().toIso8601String(),
+          'resultMovementId': null,
+          'completedAt': null,
         });
       }
       if (asn != null && asn.fields['status'] != AsnStatus.received) {

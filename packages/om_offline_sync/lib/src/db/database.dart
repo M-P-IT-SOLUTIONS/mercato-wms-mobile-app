@@ -42,8 +42,9 @@ class OfflineDatabase extends _$OfflineDatabase {
   /// v2: `customer_comments` (`customers.comment`, `author_user_id`) —
   ///     aligned with OM `CustomerComment`.
   /// v3: WMS tables (`wms_*`), see `docs/wms-sync-contract.md`.
+  /// v4: `wms_putaway_tasks.created_at`, `result_movement_id`, `completed_at`.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -87,6 +88,13 @@ class OfflineDatabase extends _$OfflineDatabase {
             await m.createIndex(index);
           }
         }
+      }
+      // From v3 only: a v1/v2 upgrade has just created the table in its
+      // current (v4) shape above.
+      if (from >= 3 && from < 4) {
+        await m.addColumn(wmsPutawayTasks, wmsPutawayTasks.createdAt);
+        await m.addColumn(wmsPutawayTasks, wmsPutawayTasks.resultMovementId);
+        await m.addColumn(wmsPutawayTasks, wmsPutawayTasks.completedAt);
       }
     },
   );

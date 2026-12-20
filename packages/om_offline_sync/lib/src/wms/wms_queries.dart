@@ -210,11 +210,23 @@ class WmsQueries {
     _db.wmsReceivingLines,
   )..where((t) => t.id.equals(id))).watchSingleOrNull();
 
-  Stream<List<WmsPutawayTaskRow>> watchPutawayTasks({Set<String>? statuses}) {
+  /// Putaway tasks, most urgent first: `priority` ascending, then creation
+  /// time (the oldest first). [assignedTo] limits the list to one operator's
+  /// tasks ("my tasks").
+  Stream<List<WmsPutawayTaskRow>> watchPutawayTasks({
+    Set<String>? statuses,
+    String? assignedTo,
+  }) {
     final q = _db.select(_db.wmsPutawayTasks);
-    if (statuses != null) q.where((t) => t.status.isIn(statuses));
+    q.where((t) {
+      Expression<bool> cond = const Constant(true);
+      if (statuses != null) cond = cond & t.status.isIn(statuses);
+      if (assignedTo != null) cond = cond & t.assignedTo.equals(assignedTo);
+      return cond;
+    });
     q.orderBy([
-      (t) => OrderingTerm.desc(t.priority),
+      (t) => OrderingTerm.asc(t.priority),
+      (t) => OrderingTerm.asc(t.createdAt),
       (t) => OrderingTerm.asc(t.localUpdatedAt),
     ]);
     return q.watch();

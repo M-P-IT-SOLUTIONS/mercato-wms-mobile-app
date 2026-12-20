@@ -121,7 +121,6 @@ class AppServices {
       // The demo server lives in memory, so the local copy must restart too.
       await _wipeLocalData();
       seedDemoServer(demoServer);
-      demoServer.userId = 'demo-user';
     }
     await repo.pruneConfirmedStockOps();
     if (!_started) {

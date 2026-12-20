@@ -50,7 +50,7 @@ void main() {
     expect(directory.findLocationByCode('a-01-01'), isNotNull);
     final stats = await services.queries.loadDashboard();
     expect(stats.expectedAsns, 3);
-    expect(stats.openPutaway, 1);
+    expect(stats.openPutaway, 4); // 3 of the operator + 1 of a colleague
     expect(stats.lowStockSkus, greaterThan(0));
     expect(stats.expiringLots, greaterThan(0));
   });
@@ -114,13 +114,40 @@ void main() {
         86,
       );
       final tasks = await services.db.select(services.db.wmsPutawayTasks).get();
-      expect(
-        tasks.firstWhere((t) => t.id == 'task-1').status,
-        PutawayStatus.done,
-      );
+      final done = tasks.firstWhere((t) => t.id == 'task-1');
+      expect(done.status, PutawayStatus.done);
+      expect(done.syncStatus, EntitySyncStatus.synced);
+      expect(done.resultMovementId, isNotNull);
+      expect(done.completedAt, isNotNull);
     },
     timeout: const Timeout(Duration(seconds: 30)),
   );
+
+  test('demo operator: only own tasks, urgent first; no assigning', () async {
+    await loginDemo();
+    final mine = await services.queries
+        .watchPutawayTasks(
+          statuses: {PutawayStatus.open, PutawayStatus.inProgress},
+          assignedTo: services.auth.userId,
+        )
+        .first;
+    // task-1 (priority 3), then task-2 / task-3 (5) by age; task-4 is not mine.
+    expect(mine.map((t) => t.id), ['task-1', 'task-2', 'task-3']);
+    expect(mine.where((t) => t.targetLocationId == null), hasLength(2));
+    expect(mine.where((t) => t.targetLocationId != null), hasLength(1));
+
+    // A supervisor action from the operator's account is refused.
+    await services.repo.assignPutawayToMe(
+      'task-4',
+      userId: services.auth.userId!,
+    );
+    await services.scheduler.syncNow();
+    final ops = await services.engine.outbox.unsettledFor(
+      WmsEntityTypes.putawayTask,
+      'task-4',
+    );
+    expect(ops.single.lastErrorCode, 'FORBIDDEN');
+  });
 
   test('logging in as another account wipes the previous local data', () async {
     await loginDemo();

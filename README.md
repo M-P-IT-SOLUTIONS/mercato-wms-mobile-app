@@ -19,7 +19,7 @@ Odpowiada ekranom web modułu WMS (`/backend/wms`), w układzie mobilnym:
 |---|---|
 | **Pulpit** | liczniki liczone lokalnie (dostawy, odkładanie, niski stan, partie z kończącą się datą) |
 | **Przyjęcia** (ASN) | lista awizo, pozycje, przyjęcie ilości (QC OK/odrzucone, partia, numery seryjne, lokalizacja), zamknięcie awizo, skan towaru |
-| **Odkładanie** | przejęcie, start, zakończenie (też częściowe), anulowanie zadania; wybór lokalizacji skanem lub z listy |
+| **Odkładanie** („Moje zadania”) | terminal operatora: tylko zadania przypisane do zalogowanego użytkownika (aktywne / historia); prowadzony przebieg: Rozpocznij → skan towaru → skan lokalizacji źródłowej → skan lokalizacji docelowej → ilość → Zakończ; wynik (ruch magazynowy, czas) po synchronizacji. Przypisywanie i anulowanie zadań robi kierownik w panelu webowym |
 | **Zapasy** | stany po SKU i lokalizacjach, przesunięcie, korekta, inwentaryzacja, przyjęcie towaru; skan kodu |
 | **Więcej** | historia ruchów, partie i terminy, rezerwacje, lokalizacje, synchronizacja, ustawienia |
 
@@ -31,6 +31,16 @@ Odpowiada ekranom web modułu WMS (`/backend/wms`), w układzie mobilnym:
 * Przyjęcie linii wysyła **absolutną sumę** (`targetReceivedQty`), więc powtórzenie żądania jest bezpieczne.
 * Skan kodu (lokalizacja, SKU/EAN, partia) jest rozwiązywany lokalnie z cache.
 * Konflikty (stan na serwerze zmienił się) nie nadpisują niczego: użytkownik wybiera „Wyślij moją akcję ponownie” (z nową wersją bazową) albo „Weź stan z serwera”. Odrzucone operacje mają „Ponów” i „Odrzuć zmiany”.
+
+### Odkładanie: terminal operatora
+
+1. Towar trafia do strefy buforowej (przyjęcie), serwer tworzy zadanie odkładania; **kierownik przypisuje je w panelu webowym** (operator nie może: `assign` i `cancel` dają `FORBIDDEN`).
+2. Po synchronizacji zadanie jest na liście „Moje zadania” (`assignedTo` = id zalogowanego użytkownika; sortowanie: priorytet rosnąco, potem czas utworzenia).
+3. „Rozpocznij” (komenda `start`, w kolejce offline), potem kolejne kroki skanowania sprawdzane lokalnie względem `wms.sku` (kod kreskowy lub SKU) i `wms.location` (kod): towar, lokalizacja źródłowa, lokalizacja docelowa (gdy zadanie ma cel, musi się zgadzać; bez celu: dowolna aktywna lokalizacja tego magazynu, nie strefa buforowa ani rampa), ilość (domyślnie pełna, nie więcej niż w zadaniu).
+4. „Zakończ” kolejkuje jedną komendę `complete` (`confirmedQuantity`, `targetLocationId`, `performedAt`). Ponowne naciśnięcie nic nie wysyła (lokalny status `done` + przycisk wyłączony; serwer jest dodatkowo idempotentny po `opId`).
+5. Ekran pokazuje „Oczekuje na synchronizację”, po wysyłce „Zakończone” z sekcją „Wynik” (skrócone id ruchu `resultMovementId`, czas `completedAt`) albo błąd operacji (np. `FORBIDDEN`, konflikt stanu).
+
+Czytniki sprzętowe działają jak klawiatura (pole z autofocusem, Enter zatwierdza); kamera jest dodatkowym przyciskiem. W trybie demo konto to operator `demo-user` z kilkoma przypisanymi zadaniami, a nowe zadania z przyjęć przypisują się mu automatycznie (nie ma kierownika).
 
 ### Kiedy następuje synchronizacja
 

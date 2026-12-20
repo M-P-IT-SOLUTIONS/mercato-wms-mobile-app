@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import 'demo_data.dart';
 import 'session_store.dart';
 
 class AuthException implements Exception {
@@ -47,7 +48,7 @@ class AuthService extends ChangeNotifier {
 
   /// OM user id (`sub` claim), `null` in demo mode.
   String? get userId =>
-      isDemo ? 'demo-user' : _claims(_session?.accessToken)['sub'] as String?;
+      isDemo ? demoUserId : _claims(_session?.accessToken)['sub'] as String?;
 
   Future<void> restore() async {
     _session = await _store.read();

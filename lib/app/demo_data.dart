@@ -1,9 +1,18 @@
 import 'package:om_offline_sync/om_offline_sync.dart';
 
+/// Id of the signed-in user in demo mode (see `AuthService.userId`).
+const demoUserId = 'demo-user';
+
 /// Demo warehouse for the in-app fake server: two warehouses, bins, SKUs with
 /// and without lot/serial tracking, balances, ASNs, putaway tasks, lots that
 /// are about to expire, reservations and a bit of movement history.
 void seedDemoServer(FakeWmsServer s, {DateTime? now}) {
+  // The demo user is a plain operator; receiving hands new putaway tasks
+  // straight to them, so the demo needs no supervisor.
+  s
+    ..userId = demoUserId
+    ..permissions = {...WmsPermission.operator}
+    ..assignNewPutawayTo = demoUserId;
   final t = (now ?? DateTime.now()).toUtc();
   String iso(Duration offset) => t.add(offset).toIso8601String();
 
@@ -235,7 +244,10 @@ void seedDemoServer(FakeWmsServer s, {DateTime? now}) {
   stock(main, 'C-01-01', 'sku-drill', 3);
   stock(cold, 'CHL-A-01', 'sku-yogurt', 48, lot: 'lot-yog-1');
   stock(cold, 'CHL-A-02', 'sku-yogurt', 120, lot: 'lot-yog-2');
-  stock(main, 'PRZ-01', 'sku-gloves', 30); // waiting for putaway
+  // Waiting for putaway (tasks below).
+  stock(main, 'PRZ-01', 'sku-gloves', 30);
+  stock(main, 'PRZ-01', 'sku-bolt', 50);
+  stock(main, 'PRZ-01', 'sku-nut', 50);
 
   // Reservations.
   s.upsert(WmsEntityTypes.reservation, 'res-1', {
@@ -321,19 +333,69 @@ void seedDemoServer(FakeWmsServer s, {DateTime? now}) {
     'targetStagingLocationId': locations['CHL-PRZ'],
   });
 
-  // Putaway tasks.
-  s.upsert(WmsEntityTypes.putawayTask, 'task-1', {
+  // Putaway tasks. The demo account is a floor operator (`demo-user`): it
+  // sees only the tasks assigned to it (a supervisor would hand them out in
+  // the web panel), one with a fixed target bin, two where it picks any bin.
+  // One more task belongs to a colleague and must not show up.
+  void task(
+    String id, {
+    required String variant,
+    required double quantity,
+    required String? target,
+    required String? assignedTo,
+    required int priority,
+    required Duration age,
+  }) => s.upsert(WmsEntityTypes.putawayTask, id, {
     'warehouseId': main,
     'sourceLocationId': locations['PRZ-01'],
-    'targetLocationId': null,
-    'catalogVariantId': 'sku-gloves',
+    'targetLocationId': target == null ? null : locations[target],
+    'catalogVariantId': variant,
     'lotId': null,
     'serialNumber': null,
-    'quantity': 30,
+    'quantity': quantity,
     'status': PutawayStatus.open,
-    'assignedTo': null,
-    'priority': 8,
+    'assignedTo': assignedTo,
+    'priority': priority,
+    'createdAt': iso(-age),
+    'resultMovementId': null,
+    'completedAt': null,
   });
+  task(
+    'task-1',
+    variant: 'sku-gloves',
+    quantity: 30,
+    target: null,
+    assignedTo: demoUserId,
+    priority: 3,
+    age: const Duration(hours: 2),
+  );
+  task(
+    'task-2',
+    variant: 'sku-bolt',
+    quantity: 50,
+    target: 'A-01-02',
+    assignedTo: demoUserId,
+    priority: 5,
+    age: const Duration(hours: 1),
+  );
+  task(
+    'task-3',
+    variant: 'sku-nut',
+    quantity: 40,
+    target: null,
+    assignedTo: demoUserId,
+    priority: 5,
+    age: const Duration(minutes: 30),
+  );
+  task(
+    'task-4',
+    variant: 'sku-nut',
+    quantity: 10,
+    target: null,
+    assignedTo: 'user-office',
+    priority: 1,
+    age: const Duration(hours: 3),
+  );
 
   // A little history.
   for (var i = 0; i < 6; i++) {

@@ -253,6 +253,15 @@ class WmsPutawayTasks extends Table with SyncMetadataColumns {
   TextColumn get assignedTo => text().nullable()();
   IntColumn get priority => integer().withDefault(const Constant(5))();
 
+  /// Server creation time (tie-breaker of the work list); added in schema v4.
+  DateTimeColumn get createdAt => dateTime().nullable()();
+
+  /// Movement booked by `complete` (the result of a `done` task), if any.
+  TextColumn get resultMovementId => text().nullable()();
+
+  /// When the task was completed (movement time on the server).
+  DateTimeColumn get completedAt => dateTime().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

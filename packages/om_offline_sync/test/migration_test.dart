@@ -67,4 +67,67 @@ void main() {
     final id = await repo.create(customerId: 'c1', body: 'new');
     expect((await repo.getRow(id))!.authorUserId, isNull);
   });
+
+  test('v3 -> v4 adds the putaway result columns and keeps rows', () async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final reference = OfflineDatabase(NativeDatabase.memory());
+    final unchanged = await reference
+        .customSelect(
+          "SELECT sql FROM sqlite_master WHERE type IN ('table', 'index') "
+          "AND sql IS NOT NULL AND name != 'wms_putaway_tasks' "
+          "AND name NOT LIKE 'sqlite_%' "
+          "AND tbl_name != 'wms_putaway_tasks'",
+        )
+        .map((r) => r.read<String>('sql'))
+        .get();
+    await reference.close();
+
+    final db = OfflineDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          for (final ddl in unchanged) {
+            raw.execute(ddl);
+          }
+          // The v3 shape of the table (no createdAt / result columns).
+          raw.execute(
+            'CREATE TABLE wms_putaway_tasks (id TEXT NOT NULL PRIMARY KEY, '
+            'server_version TEXT, sync_status TEXT NOT NULL, '
+            'is_deleted INTEGER NOT NULL DEFAULT 0, server_updated_at INTEGER, '
+            'local_updated_at INTEGER NOT NULL, warehouse_id TEXT NOT NULL, '
+            'source_location_id TEXT NOT NULL, target_location_id TEXT, '
+            'catalog_variant_id TEXT NOT NULL, lot_id TEXT, serial_number TEXT, '
+            "quantity REAL NOT NULL, status TEXT NOT NULL DEFAULT 'open', "
+            'assigned_to TEXT, priority INTEGER NOT NULL DEFAULT 5)',
+          );
+          raw.execute(
+            "INSERT INTO wms_putaway_tasks (id, sync_status, local_updated_at, "
+            "warehouse_id, source_location_id, catalog_variant_id, quantity, "
+            "assigned_to) VALUES ('t1', 'synced', 0, 'w', 'l', 'v', 3, 'u1')",
+          );
+          raw.execute('PRAGMA user_version = 3');
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    final task = await db.select(db.wmsPutawayTasks).getSingle();
+    expect(task.assignedTo, 'u1');
+    expect(task.createdAt, isNull);
+    expect(task.resultMovementId, isNull);
+    expect(task.completedAt, isNull);
+
+    // The new columns are writable.
+    await (db.update(
+      db.wmsPutawayTasks,
+    )..where((t) => t.id.equals('t1'))).write(
+      WmsPutawayTasksCompanion(
+        resultMovementId: const Value('mov-1'),
+        completedAt: Value(DateTime.utc(2026, 12, 20)),
+      ),
+    );
+    expect(
+      (await db.select(db.wmsPutawayTasks).getSingle()).resultMovementId,
+      'mov-1',
+    );
+  });
 }

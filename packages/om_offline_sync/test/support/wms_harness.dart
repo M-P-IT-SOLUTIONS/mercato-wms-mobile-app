@@ -69,7 +69,11 @@ FakeWmsServer seededWmsServer(TestTime time) {
     'catalogVariantId': skuId,
     'quantity': 5,
     'status': PutawayStatus.open,
+    'assignedTo': 'user-1', // the device's user (FakeWmsServer.userId)
     'priority': 5,
+    'createdAt': '2026-12-10T07:00:00.000Z',
+    'resultMovementId': null,
+    'completedAt': null,
   });
   return s;
 }

@@ -10677,6 +10677,39 @@ class $WmsPutawayTasksTable extends WmsPutawayTasks
     requiredDuringInsert: false,
     defaultValue: const Constant(5),
   );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _resultMovementIdMeta = const VerificationMeta(
+    'resultMovementId',
+  );
+  @override
+  late final GeneratedColumn<String> resultMovementId = GeneratedColumn<String>(
+    'result_movement_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -10695,6 +10728,9 @@ class $WmsPutawayTasksTable extends WmsPutawayTasks
     status,
     assignedTo,
     priority,
+    createdAt,
+    resultMovementId,
+    completedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -10831,6 +10867,30 @@ class $WmsPutawayTasksTable extends WmsPutawayTasks
         priority.isAcceptableOrUnknown(data['priority']!, _priorityMeta),
       );
     }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('result_movement_id')) {
+      context.handle(
+        _resultMovementIdMeta,
+        resultMovementId.isAcceptableOrUnknown(
+          data['result_movement_id']!,
+          _resultMovementIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -10906,6 +10966,18 @@ class $WmsPutawayTasksTable extends WmsPutawayTasks
         DriftSqlType.int,
         data['${effectivePrefix}priority'],
       )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      resultMovementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}result_movement_id'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
     );
   }
 
@@ -10945,6 +11017,15 @@ class WmsPutawayTaskRow extends DataClass
   final String status;
   final String? assignedTo;
   final int priority;
+
+  /// Server creation time (tie-breaker of the work list); added in schema v4.
+  final DateTime? createdAt;
+
+  /// Movement booked by `complete` (the result of a `done` task), if any.
+  final String? resultMovementId;
+
+  /// When the task was completed (movement time on the server).
+  final DateTime? completedAt;
   const WmsPutawayTaskRow({
     required this.id,
     this.serverVersion,
@@ -10962,6 +11043,9 @@ class WmsPutawayTaskRow extends DataClass
     required this.status,
     this.assignedTo,
     required this.priority,
+    this.createdAt,
+    this.resultMovementId,
+    this.completedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -10998,6 +11082,15 @@ class WmsPutawayTaskRow extends DataClass
       map['assigned_to'] = Variable<String>(assignedTo);
     }
     map['priority'] = Variable<int>(priority);
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || resultMovementId != null) {
+      map['result_movement_id'] = Variable<String>(resultMovementId);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
     return map;
   }
 
@@ -11031,6 +11124,15 @@ class WmsPutawayTaskRow extends DataClass
           ? const Value.absent()
           : Value(assignedTo),
       priority: Value(priority),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      resultMovementId: resultMovementId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resultMovementId),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
     );
   }
 
@@ -11058,6 +11160,9 @@ class WmsPutawayTaskRow extends DataClass
       status: serializer.fromJson<String>(json['status']),
       assignedTo: serializer.fromJson<String?>(json['assignedTo']),
       priority: serializer.fromJson<int>(json['priority']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      resultMovementId: serializer.fromJson<String?>(json['resultMovementId']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
     );
   }
   @override
@@ -11082,6 +11187,9 @@ class WmsPutawayTaskRow extends DataClass
       'status': serializer.toJson<String>(status),
       'assignedTo': serializer.toJson<String?>(assignedTo),
       'priority': serializer.toJson<int>(priority),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'resultMovementId': serializer.toJson<String?>(resultMovementId),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
     };
   }
 
@@ -11102,6 +11210,9 @@ class WmsPutawayTaskRow extends DataClass
     String? status,
     Value<String?> assignedTo = const Value.absent(),
     int? priority,
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<String?> resultMovementId = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
   }) => WmsPutawayTaskRow(
     id: id ?? this.id,
     serverVersion: serverVersion.present
@@ -11125,6 +11236,11 @@ class WmsPutawayTaskRow extends DataClass
     status: status ?? this.status,
     assignedTo: assignedTo.present ? assignedTo.value : this.assignedTo,
     priority: priority ?? this.priority,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    resultMovementId: resultMovementId.present
+        ? resultMovementId.value
+        : this.resultMovementId,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
   );
   WmsPutawayTaskRow copyWithCompanion(WmsPutawayTasksCompanion data) {
     return WmsPutawayTaskRow(
@@ -11164,6 +11280,13 @@ class WmsPutawayTaskRow extends DataClass
           ? data.assignedTo.value
           : this.assignedTo,
       priority: data.priority.present ? data.priority.value : this.priority,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      resultMovementId: data.resultMovementId.present
+          ? data.resultMovementId.value
+          : this.resultMovementId,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
     );
   }
 
@@ -11185,7 +11308,10 @@ class WmsPutawayTaskRow extends DataClass
           ..write('quantity: $quantity, ')
           ..write('status: $status, ')
           ..write('assignedTo: $assignedTo, ')
-          ..write('priority: $priority')
+          ..write('priority: $priority, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('resultMovementId: $resultMovementId, ')
+          ..write('completedAt: $completedAt')
           ..write(')'))
         .toString();
   }
@@ -11208,6 +11334,9 @@ class WmsPutawayTaskRow extends DataClass
     status,
     assignedTo,
     priority,
+    createdAt,
+    resultMovementId,
+    completedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -11228,7 +11357,10 @@ class WmsPutawayTaskRow extends DataClass
           other.quantity == this.quantity &&
           other.status == this.status &&
           other.assignedTo == this.assignedTo &&
-          other.priority == this.priority);
+          other.priority == this.priority &&
+          other.createdAt == this.createdAt &&
+          other.resultMovementId == this.resultMovementId &&
+          other.completedAt == this.completedAt);
 }
 
 class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
@@ -11248,6 +11380,9 @@ class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
   final Value<String> status;
   final Value<String?> assignedTo;
   final Value<int> priority;
+  final Value<DateTime?> createdAt;
+  final Value<String?> resultMovementId;
+  final Value<DateTime?> completedAt;
   final Value<int> rowid;
   const WmsPutawayTasksCompanion({
     this.id = const Value.absent(),
@@ -11266,6 +11401,9 @@ class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
     this.status = const Value.absent(),
     this.assignedTo = const Value.absent(),
     this.priority = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.resultMovementId = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WmsPutawayTasksCompanion.insert({
@@ -11285,6 +11423,9 @@ class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
     this.status = const Value.absent(),
     this.assignedTo = const Value.absent(),
     this.priority = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.resultMovementId = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        syncStatus = Value(syncStatus),
@@ -11310,6 +11451,9 @@ class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
     Expression<String>? status,
     Expression<String>? assignedTo,
     Expression<int>? priority,
+    Expression<DateTime>? createdAt,
+    Expression<String>? resultMovementId,
+    Expression<DateTime>? completedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -11329,6 +11473,9 @@ class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
       if (status != null) 'status': status,
       if (assignedTo != null) 'assigned_to': assignedTo,
       if (priority != null) 'priority': priority,
+      if (createdAt != null) 'created_at': createdAt,
+      if (resultMovementId != null) 'result_movement_id': resultMovementId,
+      if (completedAt != null) 'completed_at': completedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -11350,6 +11497,9 @@ class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
     Value<String>? status,
     Value<String?>? assignedTo,
     Value<int>? priority,
+    Value<DateTime?>? createdAt,
+    Value<String?>? resultMovementId,
+    Value<DateTime?>? completedAt,
     Value<int>? rowid,
   }) {
     return WmsPutawayTasksCompanion(
@@ -11369,6 +11519,9 @@ class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
       status: status ?? this.status,
       assignedTo: assignedTo ?? this.assignedTo,
       priority: priority ?? this.priority,
+      createdAt: createdAt ?? this.createdAt,
+      resultMovementId: resultMovementId ?? this.resultMovementId,
+      completedAt: completedAt ?? this.completedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -11426,6 +11579,15 @@ class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
     if (priority.present) {
       map['priority'] = Variable<int>(priority.value);
     }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (resultMovementId.present) {
+      map['result_movement_id'] = Variable<String>(resultMovementId.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -11451,6 +11613,9 @@ class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
           ..write('status: $status, ')
           ..write('assignedTo: $assignedTo, ')
           ..write('priority: $priority, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('resultMovementId: $resultMovementId, ')
+          ..write('completedAt: $completedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -17374,6 +17539,9 @@ typedef $$WmsPutawayTasksTableCreateCompanionBuilder =
       Value<String> status,
       Value<String?> assignedTo,
       Value<int> priority,
+      Value<DateTime?> createdAt,
+      Value<String?> resultMovementId,
+      Value<DateTime?> completedAt,
       Value<int> rowid,
     });
 typedef $$WmsPutawayTasksTableUpdateCompanionBuilder =
@@ -17394,6 +17562,9 @@ typedef $$WmsPutawayTasksTableUpdateCompanionBuilder =
       Value<String> status,
       Value<String?> assignedTo,
       Value<int> priority,
+      Value<DateTime?> createdAt,
+      Value<String?> resultMovementId,
+      Value<DateTime?> completedAt,
       Value<int> rowid,
     });
 
@@ -17486,6 +17657,21 @@ class $$WmsPutawayTasksTableFilterComposer
     column: $table.priority,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resultMovementId => $composableBuilder(
+    column: $table.resultMovementId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$WmsPutawayTasksTableOrderingComposer
@@ -17576,6 +17762,21 @@ class $$WmsPutawayTasksTableOrderingComposer
     column: $table.priority,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resultMovementId => $composableBuilder(
+    column: $table.resultMovementId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WmsPutawayTasksTableAnnotationComposer
@@ -17655,6 +17856,19 @@ class $$WmsPutawayTasksTableAnnotationComposer
 
   GeneratedColumn<int> get priority =>
       $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get resultMovementId => $composableBuilder(
+    column: $table.resultMovementId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
 }
 
 class $$WmsPutawayTasksTableTableManager
@@ -17710,6 +17924,9 @@ class $$WmsPutawayTasksTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<String?> assignedTo = const Value.absent(),
                 Value<int> priority = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<String?> resultMovementId = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WmsPutawayTasksCompanion(
                 id: id,
@@ -17728,6 +17945,9 @@ class $$WmsPutawayTasksTableTableManager
                 status: status,
                 assignedTo: assignedTo,
                 priority: priority,
+                createdAt: createdAt,
+                resultMovementId: resultMovementId,
+                completedAt: completedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -17748,6 +17968,9 @@ class $$WmsPutawayTasksTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<String?> assignedTo = const Value.absent(),
                 Value<int> priority = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<String?> resultMovementId = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WmsPutawayTasksCompanion.insert(
                 id: id,
@@ -17766,6 +17989,9 @@ class $$WmsPutawayTasksTableTableManager
                 status: status,
                 assignedTo: assignedTo,
                 priority: priority,
+                createdAt: createdAt,
+                resultMovementId: resultMovementId,
+                completedAt: completedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -38,13 +38,15 @@ Encje WMS to w większości **stany operacyjne zmieniane komendami**, a nie form
 
 ### 3.1 `wms.putaway_task` (pull + push)
 
-Pola biznesowe (pull): `warehouseId`, `sourceLocationId`, `targetLocationId`, `catalogVariantId`, `lotId`, `serialNumber`, `quantity`, `status` (`open` `in_progress` `done` `cancelled`), `assignedTo`, `priority`.
+Pola biznesowe (pull): `warehouseId`, `sourceLocationId`, `targetLocationId`, `catalogVariantId`, `lotId`, `serialNumber`, `quantity`, `status` (`open` `in_progress` `done` `cancelled`), `assignedTo`, `priority`, `createdAt`, `resultMovementId` (id ruchu księgowanego przez `complete`, `null` dopóki zadanie nie jest zakończone), `completedAt` (czas tego ruchu, `null` jak wyżej).
+
+Klient pokazuje operatorowi tylko zadania z `assignedTo` = jego id (`sub` tokenu) i sortuje: `priority` rosnąco, potem `createdAt`. `assign` i `cancel` wymagają `wms.manage_putaway` (kierownik; operator dostaje `rejected` / `FORBIDDEN`); `start` może przypisany operator (albo kierownik); `complete` przypisany operator (albo kierownik).
 
 | `action` | Parametry payloadu | Komenda OM | Wymagane uprawnienie |
 |---|---|---|---|
 | `assign` | `assignedTo?` (brak = zalogowany użytkownik) | `wms.putaway-tasks.assign` | `wms.manage_putaway` |
-| `start` | — | `wms.putaway-tasks.start` | `wms.manage_putaway` |
-| `complete` | `confirmedQuantity`, `targetLocationId`, `lotId?`, `reason?`, `performedAt?` | `wms.putaway-tasks.complete` | `wms.adjust_inventory` |
+| `start` | — | `wms.putaway-tasks.start` | `wms.manage_putaway` albo (przypisany operator) `wms.adjust_inventory` |
+| `complete` | `confirmedQuantity`, `targetLocationId`, `lotId?`, `reason?`, `performedAt?` | `wms.putaway-tasks.complete` | `wms.adjust_inventory` (operator: tylko zadanie przypisane do niego) |
 | `cancel` | — | `wms.putaway-tasks.cancel` | `wms.manage_putaway` |
 
 Błędy: `409 invalid_putaway_state`, `409 putaway_complete_quantity_conflict`, `409 insufficient_stock` → patrz §4. `create` i `delete` zadań z telefonu: **nie** (`REJECTED` `UNSUPPORTED_OP`); zadania powstają na serwerze przy przyjęciu.

@@ -116,6 +116,9 @@ void main() {
     );
 
     test('version conflict: keep mine re-sends the original command', () async {
+      server.permissions = {
+        ...WmsPermission.manager,
+      }; // assigning is a manager's job
       phone.goOffline();
       await phone.repo.assignPutawayToMe(taskId, userId: 'user-1');
       // Somebody changed the priority: version moves on, state stays open.
@@ -174,6 +177,216 @@ void main() {
         );
       },
     );
+  });
+
+  group('putaway: operator terminal rules', () {
+    Future<void> seedTask(
+      String id, {
+      String? assignedTo,
+      int priority = 5,
+      String? createdAt,
+      String status = PutawayStatus.open,
+    }) async {
+      server.upsert(WmsEntityTypes.putawayTask, id, {
+        ...server.fieldsOf(WmsEntityTypes.putawayTask, taskId)!,
+        'assignedTo': assignedTo,
+        'priority': priority,
+        'createdAt': createdAt,
+        'status': status,
+      });
+    }
+
+    test('pull maps createdAt, resultMovementId and completedAt', () async {
+      final t = await phone.task();
+      expect(t.createdAt!.toUtc(), DateTime.utc(2026, 12, 10, 7));
+      expect(t.resultMovementId, isNull);
+      expect(t.completedAt, isNull);
+    });
+
+    test('"my tasks" filter: only mine, urgent first, then oldest', () async {
+      await seedTask('t-other', assignedTo: 'user-2', priority: 1);
+      await seedTask('t-unassigned', priority: 1);
+      await seedTask(
+        't-late',
+        assignedTo: 'user-1',
+        priority: 5,
+        createdAt: '2026-12-10T09:00:00.000Z',
+      );
+      await seedTask(
+        't-urgent',
+        assignedTo: 'user-1',
+        priority: 2,
+        createdAt: '2026-12-10T12:00:00.000Z',
+      );
+      await seedTask(
+        't-done',
+        assignedTo: 'user-1',
+        priority: 1,
+        status: PutawayStatus.done,
+      );
+      await phone.sync();
+
+      final active = await phone.queries
+          .watchPutawayTasks(
+            statuses: {PutawayStatus.open, PutawayStatus.inProgress},
+            assignedTo: 'user-1',
+          )
+          .first;
+      // priority asc; ties by createdAt (task-1 07:00 before t-late 09:00).
+      expect(active.map((t) => t.id), ['t-urgent', taskId, 't-late']);
+
+      final history = await phone.queries
+          .watchPutawayTasks(
+            statuses: {PutawayStatus.done, PutawayStatus.cancelled},
+            assignedTo: 'user-1',
+          )
+          .first;
+      expect(history.map((t) => t.id), ['t-done']);
+      expect(
+        (await phone.queries.watchPutawayTasks().first).length,
+        6, // without the filter: everything
+      );
+    });
+
+    test('complete books the movement; the result arrives with sync', () async {
+      await phone.repo.startPutaway(taskId);
+      await phone.repo.completePutaway(
+        taskId,
+        confirmedQuantity: 5,
+        targetLocationId: locB,
+      );
+      var t = await phone.task();
+      expect(t.status, PutawayStatus.done);
+      expect(t.resultMovementId, isNull); // not synced yet
+      expect(t.syncStatus, EntitySyncStatus.pending);
+
+      await phone.sync();
+      t = await phone.task();
+      expect(t.syncStatus, EntitySyncStatus.synced);
+      expect(t.resultMovementId, isNotNull);
+      expect(t.completedAt!.toUtc(), time.now.toUtc());
+      final movements = await phone.db.select(phone.db.wmsMovements).get();
+      expect(movements.map((m) => m.id), contains(t.resultMovementId));
+      final movement = movements.firstWhere((m) => m.id == t.resultMovementId);
+      expect(movement.type, 'putaway');
+      expect(movement.locationToId, locB);
+    });
+
+    test('a second "complete" never queues a second operation', () async {
+      phone.goOffline();
+      await phone.repo.startPutaway(taskId);
+      await phone.repo.completePutaway(
+        taskId,
+        confirmedQuantity: 5,
+        targetLocationId: locB,
+      );
+      await expectLater(
+        phone.repo.completePutaway(
+          taskId,
+          confirmedQuantity: 5,
+          targetLocationId: locB,
+        ),
+        throwsA(isA<WmsActionException>()),
+      );
+      final ops = await phone.unsettled(WmsEntityTypes.putawayTask, taskId);
+      expect(ops.where((o) => o.payload['action'] == 'complete'), hasLength(1));
+      expect(ops.last.payload['performedAt'], isNotNull);
+
+      phone.goOnline();
+      final before = server.executedOps;
+      await phone.sync(force: true);
+      expect(server.executedOps - before, 2); // start + complete
+      expect(server.onHand(wh, locB, skuId), 5);
+    });
+
+    test('an operator cannot assign or cancel: FORBIDDEN', () async {
+      await phone.repo.assignPutawayToMe(taskId, userId: 'user-1');
+      var result = await phone.sync();
+      expect(result.rejected, 1);
+      var op = (await phone.unsettled(
+        WmsEntityTypes.putawayTask,
+        taskId,
+      )).single;
+      expect(op.status, OutboxStatus.failed);
+      expect(op.lastErrorCode, 'FORBIDDEN');
+      expect((await phone.task()).syncStatus, EntitySyncStatus.error);
+      await phone.engine.discardLocalChanges(
+        WmsEntityTypes.putawayTask,
+        taskId,
+      );
+
+      await phone.sync(force: true);
+      await phone.repo.cancelPutaway(taskId);
+      result = await phone.sync(force: true);
+      expect(result.rejected, 1);
+      op = (await phone.unsettled(WmsEntityTypes.putawayTask, taskId)).single;
+      expect(op.lastErrorCode, 'FORBIDDEN');
+      expect(
+        server.fieldsOf(WmsEntityTypes.putawayTask, taskId)!['status'],
+        PutawayStatus.open,
+      );
+    });
+
+    test('start and complete are for the assigned operator only', () async {
+      await seedTask('t-other', assignedTo: 'user-2');
+      await phone.sync();
+      await phone.repo.startPutaway('t-other');
+      var result = await phone.sync();
+      expect(result.rejected, 1);
+      expect(
+        (await phone.unsettled(
+          WmsEntityTypes.putawayTask,
+          't-other',
+        )).single.lastErrorCode,
+        'FORBIDDEN',
+      );
+
+      await seedTask('t-free'); // unassigned: not mine either
+      await phone.sync();
+      await phone.repo.completePutaway(
+        't-free',
+        confirmedQuantity: 5,
+        targetLocationId: locB,
+      );
+      result = await phone.sync();
+      expect(result.rejected, 1);
+      expect(server.onHand(wh, locB, skuId), 0);
+    });
+
+    test('a manager can assign, start for others and cancel', () async {
+      server.permissions = {...WmsPermission.manager};
+      await seedTask('t-free');
+      await phone.sync();
+      await phone.repo.assignPutawayToMe('t-free', userId: 'user-1');
+      await phone.repo.cancelPutaway(taskId);
+      final result = await phone.sync();
+      expect(result.applied, 2);
+      expect(
+        server.fieldsOf(WmsEntityTypes.putawayTask, 't-free')!['assignedTo'],
+        'user-1',
+      );
+      expect(
+        server.fieldsOf(WmsEntityTypes.putawayTask, taskId)!['status'],
+        PutawayStatus.cancelled,
+      );
+    });
+
+    test('new putaway tasks can be auto-assigned (demo)', () async {
+      server.assignNewPutawayTo = 'user-1';
+      await phone.repo.receiveLine(
+        lineId,
+        quantity: 8,
+        qcStatus: QcStatus.passed,
+        stagingLocationId: locRecv,
+      );
+      await phone.sync();
+      await phone.sync();
+      final mine = await phone.queries
+          .watchPutawayTasks(assignedTo: 'user-1')
+          .first;
+      expect(mine, hasLength(2));
+      expect(mine.every((t) => t.createdAt != null), isTrue);
+    });
   });
 
   group('receiving offline', () {
