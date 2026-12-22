@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 
@@ -6,6 +8,7 @@ import '../db/database.dart';
 import '../model/enums.dart';
 import '../sync/entity_handler.dart';
 import 'wms_entity_types.dart';
+import 'wms_task_model.dart';
 
 // Wire field readers (JSON numbers may arrive as int, double or string).
 double _d(Object? v, [double fallback = 0]) => v is num
@@ -17,6 +20,20 @@ String? _s(Object? v) => v is String ? v : null;
 String _sr(Object? v, [String fallback = '']) => v is String ? v : fallback;
 DateTime? _dt(Object? v) => v is String ? DateTime.tryParse(v) : null;
 int _i(Object? v, [int fallback = 0]) => v is num ? v.toInt() : fallback;
+
+/// A JSON object field: an object, or text holding one (JSON as text).
+Map<String, dynamic>? _json(Object? v) {
+  if (v is Map) return v.cast<String, dynamic>();
+  if (v is String && v.isNotEmpty) {
+    try {
+      final decoded = jsonDecode(v);
+      if (decoded is Map) return decoded.cast<String, dynamic>();
+    } on FormatException {
+      return null;
+    }
+  }
+  return null;
+}
 
 /// Base of the pull-only caches: no local changes, no outbox.
 abstract class _PullOnlyHandler implements SyncEntityHandler {
@@ -552,6 +569,98 @@ class WmsPutawayTasksHandler implements SyncEntityHandler {
   }
 }
 
+/// Universal task (`wms.task`): pull + local `start` / `complete` /
+/// `report_exception` commands. JSON fields are stored as text; the draft of
+/// an unfinished run is local only and survives a pull.
+class WmsTasksHandler implements SyncEntityHandler {
+  WmsTasksHandler(this._db, {Clock? clock}) : _clock = clock ?? const Clock();
+  final OfflineDatabase _db;
+  final Clock _clock;
+
+  @override
+  String get entityType => WmsEntityTypes.task;
+
+  @override
+  bool get pushable => true;
+
+  @override
+  bool get commandStyle => true;
+
+  @override
+  Future<void> applyRemote(RemoteRecord r) async {
+    if (r.isDeleted) return removeLocal(r.id);
+    final f = r.fields;
+    final status = _sr(f['status'], TaskStatus.open);
+    await _db
+        .into(_db.wmsTasks)
+        .insertOnConflictUpdate(
+          WmsTasksCompanion.insert(
+            id: r.id,
+            taskType: _sr(f['taskType']),
+            status: Value(status),
+            priority: Value(_i(f['priority'], 5)),
+            reference: Value(_sr(f['reference'])),
+            warehouseId: Value(_s(f['warehouseId'])),
+            assignedTo: Value(_s(f['assignedTo'])),
+            sourceType: Value(_s(f['sourceType'])),
+            sourceId: Value(_s(f['sourceId'])),
+            sourceRef: Value(_s(f['sourceRef'])),
+            parentTaskId: Value(_s(f['parentTaskId'])),
+            payload: _json(f['payload']) ?? const {},
+            result: Value(_json(f['result'])),
+            exception: Value(_json(f['exception'])),
+            approval: Value(_json(f['approval'])),
+            createdAt: Value(_dt(f['createdAt'])),
+            startedAt: Value(_dt(f['startedAt'])),
+            completedAt: Value(_dt(f['completedAt'])),
+            // The draft only makes sense while the work can go on (a blocked
+            // task may be reopened by the supervisor).
+            localDraft:
+                status == TaskStatus.inProgress ||
+                    status == TaskStatus.open ||
+                    status == TaskStatus.blocked
+                ? const Value.absent()
+                : const Value(null),
+            serverVersion: Value(r.version),
+            syncStatus: EntitySyncStatus.synced,
+            isDeleted: const Value(false),
+            serverUpdatedAt: Value(r.updatedAt),
+            localUpdatedAt: r.updatedAt ?? _clock.now(),
+          ),
+        );
+  }
+
+  @override
+  Future<void> updateMeta(
+    String id, {
+    Value<String?> serverVersion = const Value.absent(),
+    EntitySyncStatus? status,
+  }) => (_db.update(_db.wmsTasks)..where((t) => t.id.equals(id))).write(
+    WmsTasksCompanion(
+      serverVersion: serverVersion,
+      syncStatus: status == null ? const Value.absent() : Value(status),
+    ),
+  );
+
+  @override
+  Future<void> removeLocal(String id) =>
+      (_db.delete(_db.wmsTasks)..where((t) => t.id.equals(id))).go();
+
+  @override
+  Future<Map<String, dynamic>?> localSnapshot(String id) async {
+    final row = await (_db.select(
+      _db.wmsTasks,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    return row == null
+        ? null
+        : {
+            'status': row.status,
+            'assignedTo': row.assignedTo,
+            'priority': row.priority,
+          };
+  }
+}
+
 /// Stock operation: created on the device, confirmed by the server.
 class WmsStockOpsHandler implements SyncEntityHandler {
   WmsStockOpsHandler(this._db, {Clock? clock})
@@ -646,6 +755,7 @@ List<SyncEntityHandler> wmsHandlers(OfflineDatabase db, {Clock? clock}) => [
   WmsAsnsHandler(db, clock: clock),
   WmsReceivingLinesHandler(db, clock: clock),
   WmsPutawayTasksHandler(db, clock: clock),
+  WmsTasksHandler(db, clock: clock),
   WmsMovementsHandler(db),
   WmsStockOpsHandler(db, clock: clock),
 ];

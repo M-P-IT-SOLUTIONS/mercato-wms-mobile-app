@@ -12,7 +12,8 @@ void seedDemoServer(FakeWmsServer s, {DateTime? now}) {
   s
     ..userId = demoUserId
     ..permissions = {...WmsPermission.operator}
-    ..assignNewPutawayTo = demoUserId;
+    ..assignNewPutawayTo = demoUserId
+    ..assignNewTasksTo = demoUserId;
   final t = (now ?? DateTime.now()).toUtc();
   String iso(Duration offset) => t.add(offset).toIso8601String();
 
@@ -249,6 +250,12 @@ void seedDemoServer(FakeWmsServer s, {DateTime? now}) {
   stock(main, 'PRZ-01', 'sku-bolt', 50);
   stock(main, 'PRZ-01', 'sku-nut', 50);
 
+  // Goods waiting in the packing staging area (WYS-01) and on the outbound
+  // dock (RAMPA-1) for the packing and dispatch demo tasks below.
+  stock(main, 'WYS-01', 'sku-nut', 8);
+  stock(main, 'RAMPA-1', 'sku-gloves', 4);
+  stock(main, 'RAMPA-1', 'sku-nut', 8);
+
   // Reservations.
   s.upsert(WmsEntityTypes.reservation, 'res-1', {
     'warehouseId': main,
@@ -395,6 +402,170 @@ void seedDemoServer(FakeWmsServer s, {DateTime? now}) {
     assignedTo: 'user-office',
     priority: 1,
     age: const Duration(hours: 3),
+  );
+
+  // Universal tasks (`wms.task`): one of every type, assigned to the demo
+  // operator. A colleague's task must not show up.
+  Map<String, dynamic> line(
+    String key,
+    String variant,
+    String sku,
+    num quantity, {
+    String? from,
+    String? receivingLineId,
+  }) => {
+    'key': key,
+    'variantId': variant,
+    'sku': sku,
+    'quantity': quantity,
+    'fromLocationId': ?(from == null ? null : locations[from]),
+    'receivingLineId': ?receivingLineId,
+  };
+  String sscc(int serial) =>
+      Sscc.generate(companyPrefix: '5901234', serial: serial);
+
+  s.addTask(
+    'demo-recv',
+    type: TaskType.receiving,
+    reference: 'PRZ/0412',
+    warehouseId: main,
+    assignedTo: demoUserId,
+    priority: 1,
+    createdAt: t.subtract(const Duration(hours: 4)),
+    sourceType: 'asn',
+    sourceId: 'asn-1',
+    sourceRef: 'PO-2026-0412',
+    payload: {
+      'asnId': 'asn-1',
+      'stagingLocationId': locations['PRZ-01'],
+      'carrier': 'Trans-Pol',
+      'expectedVehiclePlate': 'DW 12345',
+      'expectedPallets': 3,
+      'requireDriverSignature': true,
+      'autoFollowUp': true,
+    },
+  );
+  s.addTask(
+    'demo-quality',
+    type: TaskType.quality,
+    reference: 'KJ/0415',
+    warehouseId: main,
+    assignedTo: demoUserId,
+    priority: 4,
+    createdAt: t.subtract(const Duration(hours: 3)),
+    sourceType: 'asn',
+    sourceId: 'asn-2',
+    sourceRef: 'PO-2026-0415',
+    payload: {
+      'asnId': 'asn-2',
+      'stagingLocationId': locations['PRZ-01'],
+      'lines': [
+        line('l1', 'sku-paint', 'FRB-WH', 36, receivingLineId: 'line-4'),
+        line('l2', 'sku-glue', 'KLJ-PU', 48, receivingLineId: 'line-5'),
+        line('l3', 'sku-drill', 'WRT-18', 4, receivingLineId: 'line-6'),
+      ],
+    },
+  );
+  s.addTask(
+    'demo-pick',
+    type: TaskType.picking,
+    reference: 'KOMP/1001',
+    warehouseId: main,
+    assignedTo: demoUserId,
+    priority: 2,
+    createdAt: t.subtract(const Duration(hours: 2, minutes: 30)),
+    sourceType: 'order',
+    sourceId: 'order-1001',
+    sourceRef: 'ZAM-1001',
+    payload: {
+      'pickToLocationId': locations['WYS-01'],
+      'lines': [
+        line('l1', 'sku-bolt', 'SRB-M8', 10, from: 'A-01-01'),
+        line('l2', 'sku-gloves', 'RKW-L', 5, from: 'A-03-01'),
+      ],
+    },
+  );
+  s.addTask(
+    'demo-pack',
+    type: TaskType.packing,
+    reference: 'PAK/1001',
+    warehouseId: main,
+    assignedTo: demoUserId,
+    priority: 3,
+    createdAt: t.subtract(const Duration(hours: 2)),
+    sourceType: 'order',
+    sourceId: 'order-1001',
+    sourceRef: 'ZAM-1001',
+    payload: {
+      'packFromLocationId': locations['WYS-01'],
+      'outboundLocationId': locations['RAMPA-1'],
+      'lines': [line('l1', 'sku-nut', 'NKR-M8', 8)],
+    },
+  );
+  s.addTask(
+    'demo-dispatch',
+    type: TaskType.dispatch,
+    reference: 'WYS/1001',
+    warehouseId: main,
+    assignedTo: demoUserId,
+    priority: 6,
+    createdAt: t.subtract(const Duration(hours: 1, minutes: 30)),
+    sourceType: 'order',
+    sourceId: 'order-1001',
+    sourceRef: 'ZAM-1001',
+    payload: {
+      'outboundLocationId': locations['RAMPA-1'],
+      'carrier': 'Trans-Pol',
+      'expectedVehiclePlate': 'DW 54321',
+      'requireDriverSignature': true,
+      'expectedPackages': [
+        {
+          'packageId': 'demo-pkg-1',
+          'sscc': sscc(101),
+          'summary': [
+            {'variantId': 'sku-gloves', 'sku': 'RKW-L', 'quantity': 4},
+          ],
+        },
+        {
+          'packageId': 'demo-pkg-2',
+          'sscc': sscc(102),
+          'summary': [
+            {'variantId': 'sku-nut', 'sku': 'NKR-M8', 'quantity': 8},
+          ],
+        },
+      ],
+    },
+  );
+  s.addTask(
+    'demo-transfer',
+    type: TaskType.transfer,
+    reference: 'MM/0007',
+    warehouseId: main,
+    assignedTo: demoUserId,
+    priority: 7,
+    createdAt: t.subtract(const Duration(hours: 1)),
+    payload: {
+      'unit': 'item',
+      'fromLocationId': locations['A-01-02'],
+      'toLocationId': locations['C-02-01'],
+      'requireApproval': false,
+      'lines': [line('l1', 'sku-bolt', 'SRB-M8', 20)],
+    },
+  );
+  s.addTask(
+    'demo-transfer-other',
+    type: TaskType.transfer,
+    reference: 'MM/0008',
+    warehouseId: main,
+    assignedTo: 'user-office',
+    priority: 1,
+    createdAt: t.subtract(const Duration(hours: 5)),
+    payload: {
+      'unit': 'item',
+      'fromLocationId': locations['A-01-01'],
+      'toLocationId': locations['C-01-01'],
+      'lines': [line('l1', 'sku-bolt', 'SRB-M8', 5)],
+    },
   );
 
   // A little history.

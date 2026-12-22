@@ -22,6 +22,10 @@ await comments.create(customerId: customerId, body: 'Offline comment');
 final result = await engine.syncNow();
 ```
 
+## WMS tasks (`wms.task`)
+
+`WmsTasks` (Drift table `wms_task`, schema v5; v4 → v5 migration creates it) caches the universal tasks pulled from OM (`payload`, `result`, `exception`, `approval` as JSON text) plus a local-only `localDraft`. `WmsRepository` queues the operator actions as commands: `startTask`, `completeTask(result)` (validated and its status predicted with `TaskRules`, the same rules `FakeWmsServer` enforces), `reportTaskException`. `WmsQueries` builds the common queue (`WorkQueue`: priority ascending, then creation time; segments active / attention / history) and the per-user dashboard counters. Also here: `Sscc` (SSCC-18, GS1 mod 10), `HandSignature` (wire form and validation of signatures), `TaskPlan` (typed access to `payload`). Contract: `../../docs/wms-tasks-contract.md`.
+
 ## Adding an entity type
 
 1. Add a Drift table using `SyncMetadataColumns` and register it in `OfflineDatabase`.

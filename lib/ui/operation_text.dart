@@ -1,6 +1,7 @@
 import 'package:om_offline_sync/om_offline_sync.dart';
 
 import 'formatting.dart';
+import 'task_labels.dart';
 
 /// One-line Polish description of a queued operation (sync screen, conflicts).
 String describeOperation(OutboxOperation op, WmsDirectory d) {
@@ -15,6 +16,19 @@ String describeOperation(OutboxOperation op, WmsDirectory d) {
               '→ ${d.locationCode(p['targetLocationId'] as String?)}',
         WmsCommand.cancel => 'Anulowanie zadania odłożenia',
         _ => 'Zadanie odłożenia',
+      };
+    case WmsEntityTypes.task:
+      return switch (p['action']) {
+        WmsCommand.start => 'Rozpoczęcie zadania',
+        WmsCommand.complete => 'Zakończenie zadania',
+        WmsCommand.reportException =>
+          'Zgłoszenie problemu: ${exceptionCodeLabel('${p['code']}')}',
+        WmsCommand.approve => 'Zatwierdzenie zadania',
+        WmsCommand.reject => 'Odrzucenie zadania',
+        WmsCommand.reopen => 'Ponowne otwarcie zadania',
+        WmsCommand.cancel => 'Anulowanie zadania',
+        WmsCommand.assign => 'Przejęcie zadania',
+        _ => 'Zadanie',
       };
     case WmsEntityTypes.receivingLine:
       final qc = p['qcStatus'] == QcStatus.failed ? ' (odrzucone)' : '';
@@ -56,6 +70,11 @@ const conflictFieldLabels = <String, Map<String, String>>{
     'quantity': 'Ilość',
     'priority': 'Priorytet',
   },
+  WmsEntityTypes.task: {
+    'status': 'Status',
+    'assignedTo': 'Przypisane do',
+    'priority': 'Priorytet',
+  },
   WmsEntityTypes.receivingLine: {
     'receivedQty': 'Przyjęto',
     'qcStatus': 'Kontrola jakości',
@@ -74,6 +93,8 @@ String conflictValue(String key, Object? value, WmsDirectory d) {
       PutawayStatus.inProgress => 'W toku',
       PutawayStatus.done => 'Zakończone',
       PutawayStatus.cancelled => 'Anulowane',
+      TaskStatus.blocked => 'Zablokowane',
+      TaskStatus.awaitingApproval => 'Czeka na zatwierdzenie',
       AsnStatus.draft => 'Szkic',
       AsnStatus.inTransit => 'W drodze',
       AsnStatus.received => 'Przyjęte',

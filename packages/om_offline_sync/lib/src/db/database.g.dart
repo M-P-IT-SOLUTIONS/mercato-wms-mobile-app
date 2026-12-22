@@ -11622,6 +11622,1378 @@ class WmsPutawayTasksCompanion extends UpdateCompanion<WmsPutawayTaskRow> {
   }
 }
 
+class $WmsTasksTable extends WmsTasks
+    with TableInfo<$WmsTasksTable, WmsTaskRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WmsTasksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
+    'serverVersion',
+  );
+  @override
+  late final GeneratedColumn<String> serverVersion = GeneratedColumn<String>(
+    'server_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<EntitySyncStatus, String>
+  syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<EntitySyncStatus>($WmsTasksTable.$convertersyncStatus);
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
+    'isDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
+    'is_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta(
+    'serverUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> serverUpdatedAt =
+      GeneratedColumn<DateTime>(
+        'server_updated_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta(
+    'localUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> localUpdatedAt =
+      GeneratedColumn<DateTime>(
+        'local_updated_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _taskTypeMeta = const VerificationMeta(
+    'taskType',
+  );
+  @override
+  late final GeneratedColumn<String> taskType = GeneratedColumn<String>(
+    'task_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('open'),
+  );
+  static const VerificationMeta _priorityMeta = const VerificationMeta(
+    'priority',
+  );
+  @override
+  late final GeneratedColumn<int> priority = GeneratedColumn<int>(
+    'priority',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(5),
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta(
+    'reference',
+  );
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _warehouseIdMeta = const VerificationMeta(
+    'warehouseId',
+  );
+  @override
+  late final GeneratedColumn<String> warehouseId = GeneratedColumn<String>(
+    'warehouse_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _assignedToMeta = const VerificationMeta(
+    'assignedTo',
+  );
+  @override
+  late final GeneratedColumn<String> assignedTo = GeneratedColumn<String>(
+    'assigned_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceTypeMeta = const VerificationMeta(
+    'sourceType',
+  );
+  @override
+  late final GeneratedColumn<String> sourceType = GeneratedColumn<String>(
+    'source_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceRefMeta = const VerificationMeta(
+    'sourceRef',
+  );
+  @override
+  late final GeneratedColumn<String> sourceRef = GeneratedColumn<String>(
+    'source_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _parentTaskIdMeta = const VerificationMeta(
+    'parentTaskId',
+  );
+  @override
+  late final GeneratedColumn<String> parentTaskId = GeneratedColumn<String>(
+    'parent_task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, dynamic>, String>
+  payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Map<String, dynamic>>($WmsTasksTable.$converterpayload);
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, dynamic>?, String>
+  result = GeneratedColumn<String>(
+    'result',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Map<String, dynamic>?>($WmsTasksTable.$converterresultn);
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, dynamic>?, String>
+  exception = GeneratedColumn<String>(
+    'exception',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Map<String, dynamic>?>($WmsTasksTable.$converterexceptionn);
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, dynamic>?, String>
+  approval = GeneratedColumn<String>(
+    'approval',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Map<String, dynamic>?>($WmsTasksTable.$converterapprovaln);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, dynamic>?, String>
+  localDraft = GeneratedColumn<String>(
+    'local_draft',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Map<String, dynamic>?>($WmsTasksTable.$converterlocalDraftn);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    serverVersion,
+    syncStatus,
+    isDeleted,
+    serverUpdatedAt,
+    localUpdatedAt,
+    taskType,
+    status,
+    priority,
+    reference,
+    warehouseId,
+    assignedTo,
+    sourceType,
+    sourceId,
+    sourceRef,
+    parentTaskId,
+    payload,
+    result,
+    exception,
+    approval,
+    createdAt,
+    startedAt,
+    completedAt,
+    localDraft,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'wms_task';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WmsTaskRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('server_version')) {
+      context.handle(
+        _serverVersionMeta,
+        serverVersion.isAcceptableOrUnknown(
+          data['server_version']!,
+          _serverVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_deleted')) {
+      context.handle(
+        _isDeletedMeta,
+        isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
+      );
+    }
+    if (data.containsKey('server_updated_at')) {
+      context.handle(
+        _serverUpdatedAtMeta,
+        serverUpdatedAt.isAcceptableOrUnknown(
+          data['server_updated_at']!,
+          _serverUpdatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('local_updated_at')) {
+      context.handle(
+        _localUpdatedAtMeta,
+        localUpdatedAt.isAcceptableOrUnknown(
+          data['local_updated_at']!,
+          _localUpdatedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_localUpdatedAtMeta);
+    }
+    if (data.containsKey('task_type')) {
+      context.handle(
+        _taskTypeMeta,
+        taskType.isAcceptableOrUnknown(data['task_type']!, _taskTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taskTypeMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('priority')) {
+      context.handle(
+        _priorityMeta,
+        priority.isAcceptableOrUnknown(data['priority']!, _priorityMeta),
+      );
+    }
+    if (data.containsKey('reference')) {
+      context.handle(
+        _referenceMeta,
+        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
+      );
+    }
+    if (data.containsKey('warehouse_id')) {
+      context.handle(
+        _warehouseIdMeta,
+        warehouseId.isAcceptableOrUnknown(
+          data['warehouse_id']!,
+          _warehouseIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('assigned_to')) {
+      context.handle(
+        _assignedToMeta,
+        assignedTo.isAcceptableOrUnknown(data['assigned_to']!, _assignedToMeta),
+      );
+    }
+    if (data.containsKey('source_type')) {
+      context.handle(
+        _sourceTypeMeta,
+        sourceType.isAcceptableOrUnknown(data['source_type']!, _sourceTypeMeta),
+      );
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    }
+    if (data.containsKey('source_ref')) {
+      context.handle(
+        _sourceRefMeta,
+        sourceRef.isAcceptableOrUnknown(data['source_ref']!, _sourceRefMeta),
+      );
+    }
+    if (data.containsKey('parent_task_id')) {
+      context.handle(
+        _parentTaskIdMeta,
+        parentTaskId.isAcceptableOrUnknown(
+          data['parent_task_id']!,
+          _parentTaskIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WmsTaskRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WmsTaskRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      serverVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_version'],
+      ),
+      syncStatus: $WmsTasksTable.$convertersyncStatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_status'],
+        )!,
+      ),
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+      serverUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}server_updated_at'],
+      ),
+      localUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}local_updated_at'],
+      )!,
+      taskType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_type'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      priority: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority'],
+      )!,
+      reference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference'],
+      )!,
+      warehouseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}warehouse_id'],
+      ),
+      assignedTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assigned_to'],
+      ),
+      sourceType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_type'],
+      ),
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      ),
+      sourceRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_ref'],
+      ),
+      parentTaskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_task_id'],
+      ),
+      payload: $WmsTasksTable.$converterpayload.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}payload'],
+        )!,
+      ),
+      result: $WmsTasksTable.$converterresultn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}result'],
+        ),
+      ),
+      exception: $WmsTasksTable.$converterexceptionn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}exception'],
+        ),
+      ),
+      approval: $WmsTasksTable.$converterapprovaln.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}approval'],
+        ),
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
+      localDraft: $WmsTasksTable.$converterlocalDraftn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}local_draft'],
+        ),
+      ),
+    );
+  }
+
+  @override
+  $WmsTasksTable createAlias(String alias) {
+    return $WmsTasksTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<EntitySyncStatus, String, String>
+  $convertersyncStatus = const EnumNameConverter<EntitySyncStatus>(
+    EntitySyncStatus.values,
+  );
+  static TypeConverter<Map<String, dynamic>, String> $converterpayload =
+      const JsonMapConverter();
+  static TypeConverter<Map<String, dynamic>, String> $converterresult =
+      const JsonMapConverter();
+  static TypeConverter<Map<String, dynamic>?, String?> $converterresultn =
+      NullAwareTypeConverter.wrap($converterresult);
+  static TypeConverter<Map<String, dynamic>, String> $converterexception =
+      const JsonMapConverter();
+  static TypeConverter<Map<String, dynamic>?, String?> $converterexceptionn =
+      NullAwareTypeConverter.wrap($converterexception);
+  static TypeConverter<Map<String, dynamic>, String> $converterapproval =
+      const JsonMapConverter();
+  static TypeConverter<Map<String, dynamic>?, String?> $converterapprovaln =
+      NullAwareTypeConverter.wrap($converterapproval);
+  static TypeConverter<Map<String, dynamic>, String> $converterlocalDraft =
+      const JsonMapConverter();
+  static TypeConverter<Map<String, dynamic>?, String?> $converterlocalDraftn =
+      NullAwareTypeConverter.wrap($converterlocalDraft);
+}
+
+class WmsTaskRow extends DataClass implements Insertable<WmsTaskRow> {
+  /// Client-generated UUID, identical to the id in Open Mercato.
+  final String id;
+
+  /// Opaque version token last confirmed by the server (`null` = never synced).
+  final String? serverVersion;
+  final EntitySyncStatus syncStatus;
+
+  /// Local tombstone: deleted locally, delete not yet confirmed by the server.
+  final bool isDeleted;
+  final DateTime? serverUpdatedAt;
+  final DateTime localUpdatedAt;
+
+  /// `receiving` `quality` `picking` `packing` `dispatch` `transfer`.
+  final String taskType;
+
+  /// `open` `in_progress` `blocked` `awaiting_approval` `done` `cancelled`.
+  final String status;
+
+  /// Smaller = more urgent.
+  final int priority;
+  final String reference;
+  final String? warehouseId;
+  final String? assignedTo;
+  final String? sourceType;
+  final String? sourceId;
+  final String? sourceRef;
+  final String? parentTaskId;
+
+  /// The plan (shape depends on `taskType`).
+  final Map<String, dynamic> payload;
+
+  /// What the operator sent (+ effects set by the server). The server never
+  /// returns signature strokes.
+  final Map<String, dynamic>? result;
+
+  /// Last reported problem.
+  final Map<String, dynamic>? exception;
+
+  /// Approval requirement / decision of the supervisor.
+  final Map<String, dynamic>? approval;
+  final DateTime? createdAt;
+  final DateTime? startedAt;
+  final DateTime? completedAt;
+
+  /// Local only: the operator's unfinished run (scans, entries, signatures),
+  /// so leaving the screen or restarting the app loses nothing.
+  final Map<String, dynamic>? localDraft;
+  const WmsTaskRow({
+    required this.id,
+    this.serverVersion,
+    required this.syncStatus,
+    required this.isDeleted,
+    this.serverUpdatedAt,
+    required this.localUpdatedAt,
+    required this.taskType,
+    required this.status,
+    required this.priority,
+    required this.reference,
+    this.warehouseId,
+    this.assignedTo,
+    this.sourceType,
+    this.sourceId,
+    this.sourceRef,
+    this.parentTaskId,
+    required this.payload,
+    this.result,
+    this.exception,
+    this.approval,
+    this.createdAt,
+    this.startedAt,
+    this.completedAt,
+    this.localDraft,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || serverVersion != null) {
+      map['server_version'] = Variable<String>(serverVersion);
+    }
+    {
+      map['sync_status'] = Variable<String>(
+        $WmsTasksTable.$convertersyncStatus.toSql(syncStatus),
+      );
+    }
+    map['is_deleted'] = Variable<bool>(isDeleted);
+    if (!nullToAbsent || serverUpdatedAt != null) {
+      map['server_updated_at'] = Variable<DateTime>(serverUpdatedAt);
+    }
+    map['local_updated_at'] = Variable<DateTime>(localUpdatedAt);
+    map['task_type'] = Variable<String>(taskType);
+    map['status'] = Variable<String>(status);
+    map['priority'] = Variable<int>(priority);
+    map['reference'] = Variable<String>(reference);
+    if (!nullToAbsent || warehouseId != null) {
+      map['warehouse_id'] = Variable<String>(warehouseId);
+    }
+    if (!nullToAbsent || assignedTo != null) {
+      map['assigned_to'] = Variable<String>(assignedTo);
+    }
+    if (!nullToAbsent || sourceType != null) {
+      map['source_type'] = Variable<String>(sourceType);
+    }
+    if (!nullToAbsent || sourceId != null) {
+      map['source_id'] = Variable<String>(sourceId);
+    }
+    if (!nullToAbsent || sourceRef != null) {
+      map['source_ref'] = Variable<String>(sourceRef);
+    }
+    if (!nullToAbsent || parentTaskId != null) {
+      map['parent_task_id'] = Variable<String>(parentTaskId);
+    }
+    {
+      map['payload'] = Variable<String>(
+        $WmsTasksTable.$converterpayload.toSql(payload),
+      );
+    }
+    if (!nullToAbsent || result != null) {
+      map['result'] = Variable<String>(
+        $WmsTasksTable.$converterresultn.toSql(result),
+      );
+    }
+    if (!nullToAbsent || exception != null) {
+      map['exception'] = Variable<String>(
+        $WmsTasksTable.$converterexceptionn.toSql(exception),
+      );
+    }
+    if (!nullToAbsent || approval != null) {
+      map['approval'] = Variable<String>(
+        $WmsTasksTable.$converterapprovaln.toSql(approval),
+      );
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || startedAt != null) {
+      map['started_at'] = Variable<DateTime>(startedAt);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
+    if (!nullToAbsent || localDraft != null) {
+      map['local_draft'] = Variable<String>(
+        $WmsTasksTable.$converterlocalDraftn.toSql(localDraft),
+      );
+    }
+    return map;
+  }
+
+  WmsTasksCompanion toCompanion(bool nullToAbsent) {
+    return WmsTasksCompanion(
+      id: Value(id),
+      serverVersion: serverVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverVersion),
+      syncStatus: Value(syncStatus),
+      isDeleted: Value(isDeleted),
+      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdatedAt),
+      localUpdatedAt: Value(localUpdatedAt),
+      taskType: Value(taskType),
+      status: Value(status),
+      priority: Value(priority),
+      reference: Value(reference),
+      warehouseId: warehouseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(warehouseId),
+      assignedTo: assignedTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(assignedTo),
+      sourceType: sourceType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceType),
+      sourceId: sourceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceId),
+      sourceRef: sourceRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceRef),
+      parentTaskId: parentTaskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentTaskId),
+      payload: Value(payload),
+      result: result == null && nullToAbsent
+          ? const Value.absent()
+          : Value(result),
+      exception: exception == null && nullToAbsent
+          ? const Value.absent()
+          : Value(exception),
+      approval: approval == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approval),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      startedAt: startedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startedAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
+      localDraft: localDraft == null && nullToAbsent
+          ? const Value.absent()
+          : Value(localDraft),
+    );
+  }
+
+  factory WmsTaskRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WmsTaskRow(
+      id: serializer.fromJson<String>(json['id']),
+      serverVersion: serializer.fromJson<String?>(json['serverVersion']),
+      syncStatus: $WmsTasksTable.$convertersyncStatus.fromJson(
+        serializer.fromJson<String>(json['syncStatus']),
+      ),
+      isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+      serverUpdatedAt: serializer.fromJson<DateTime?>(json['serverUpdatedAt']),
+      localUpdatedAt: serializer.fromJson<DateTime>(json['localUpdatedAt']),
+      taskType: serializer.fromJson<String>(json['taskType']),
+      status: serializer.fromJson<String>(json['status']),
+      priority: serializer.fromJson<int>(json['priority']),
+      reference: serializer.fromJson<String>(json['reference']),
+      warehouseId: serializer.fromJson<String?>(json['warehouseId']),
+      assignedTo: serializer.fromJson<String?>(json['assignedTo']),
+      sourceType: serializer.fromJson<String?>(json['sourceType']),
+      sourceId: serializer.fromJson<String?>(json['sourceId']),
+      sourceRef: serializer.fromJson<String?>(json['sourceRef']),
+      parentTaskId: serializer.fromJson<String?>(json['parentTaskId']),
+      payload: serializer.fromJson<Map<String, dynamic>>(json['payload']),
+      result: serializer.fromJson<Map<String, dynamic>?>(json['result']),
+      exception: serializer.fromJson<Map<String, dynamic>?>(json['exception']),
+      approval: serializer.fromJson<Map<String, dynamic>?>(json['approval']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      startedAt: serializer.fromJson<DateTime?>(json['startedAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+      localDraft: serializer.fromJson<Map<String, dynamic>?>(
+        json['localDraft'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'serverVersion': serializer.toJson<String?>(serverVersion),
+      'syncStatus': serializer.toJson<String>(
+        $WmsTasksTable.$convertersyncStatus.toJson(syncStatus),
+      ),
+      'isDeleted': serializer.toJson<bool>(isDeleted),
+      'serverUpdatedAt': serializer.toJson<DateTime?>(serverUpdatedAt),
+      'localUpdatedAt': serializer.toJson<DateTime>(localUpdatedAt),
+      'taskType': serializer.toJson<String>(taskType),
+      'status': serializer.toJson<String>(status),
+      'priority': serializer.toJson<int>(priority),
+      'reference': serializer.toJson<String>(reference),
+      'warehouseId': serializer.toJson<String?>(warehouseId),
+      'assignedTo': serializer.toJson<String?>(assignedTo),
+      'sourceType': serializer.toJson<String?>(sourceType),
+      'sourceId': serializer.toJson<String?>(sourceId),
+      'sourceRef': serializer.toJson<String?>(sourceRef),
+      'parentTaskId': serializer.toJson<String?>(parentTaskId),
+      'payload': serializer.toJson<Map<String, dynamic>>(payload),
+      'result': serializer.toJson<Map<String, dynamic>?>(result),
+      'exception': serializer.toJson<Map<String, dynamic>?>(exception),
+      'approval': serializer.toJson<Map<String, dynamic>?>(approval),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'startedAt': serializer.toJson<DateTime?>(startedAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
+      'localDraft': serializer.toJson<Map<String, dynamic>?>(localDraft),
+    };
+  }
+
+  WmsTaskRow copyWith({
+    String? id,
+    Value<String?> serverVersion = const Value.absent(),
+    EntitySyncStatus? syncStatus,
+    bool? isDeleted,
+    Value<DateTime?> serverUpdatedAt = const Value.absent(),
+    DateTime? localUpdatedAt,
+    String? taskType,
+    String? status,
+    int? priority,
+    String? reference,
+    Value<String?> warehouseId = const Value.absent(),
+    Value<String?> assignedTo = const Value.absent(),
+    Value<String?> sourceType = const Value.absent(),
+    Value<String?> sourceId = const Value.absent(),
+    Value<String?> sourceRef = const Value.absent(),
+    Value<String?> parentTaskId = const Value.absent(),
+    Map<String, dynamic>? payload,
+    Value<Map<String, dynamic>?> result = const Value.absent(),
+    Value<Map<String, dynamic>?> exception = const Value.absent(),
+    Value<Map<String, dynamic>?> approval = const Value.absent(),
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<DateTime?> startedAt = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
+    Value<Map<String, dynamic>?> localDraft = const Value.absent(),
+  }) => WmsTaskRow(
+    id: id ?? this.id,
+    serverVersion: serverVersion.present
+        ? serverVersion.value
+        : this.serverVersion,
+    syncStatus: syncStatus ?? this.syncStatus,
+    isDeleted: isDeleted ?? this.isDeleted,
+    serverUpdatedAt: serverUpdatedAt.present
+        ? serverUpdatedAt.value
+        : this.serverUpdatedAt,
+    localUpdatedAt: localUpdatedAt ?? this.localUpdatedAt,
+    taskType: taskType ?? this.taskType,
+    status: status ?? this.status,
+    priority: priority ?? this.priority,
+    reference: reference ?? this.reference,
+    warehouseId: warehouseId.present ? warehouseId.value : this.warehouseId,
+    assignedTo: assignedTo.present ? assignedTo.value : this.assignedTo,
+    sourceType: sourceType.present ? sourceType.value : this.sourceType,
+    sourceId: sourceId.present ? sourceId.value : this.sourceId,
+    sourceRef: sourceRef.present ? sourceRef.value : this.sourceRef,
+    parentTaskId: parentTaskId.present ? parentTaskId.value : this.parentTaskId,
+    payload: payload ?? this.payload,
+    result: result.present ? result.value : this.result,
+    exception: exception.present ? exception.value : this.exception,
+    approval: approval.present ? approval.value : this.approval,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    startedAt: startedAt.present ? startedAt.value : this.startedAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    localDraft: localDraft.present ? localDraft.value : this.localDraft,
+  );
+  WmsTaskRow copyWithCompanion(WmsTasksCompanion data) {
+    return WmsTaskRow(
+      id: data.id.present ? data.id.value : this.id,
+      serverVersion: data.serverVersion.present
+          ? data.serverVersion.value
+          : this.serverVersion,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+      serverUpdatedAt: data.serverUpdatedAt.present
+          ? data.serverUpdatedAt.value
+          : this.serverUpdatedAt,
+      localUpdatedAt: data.localUpdatedAt.present
+          ? data.localUpdatedAt.value
+          : this.localUpdatedAt,
+      taskType: data.taskType.present ? data.taskType.value : this.taskType,
+      status: data.status.present ? data.status.value : this.status,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      warehouseId: data.warehouseId.present
+          ? data.warehouseId.value
+          : this.warehouseId,
+      assignedTo: data.assignedTo.present
+          ? data.assignedTo.value
+          : this.assignedTo,
+      sourceType: data.sourceType.present
+          ? data.sourceType.value
+          : this.sourceType,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      sourceRef: data.sourceRef.present ? data.sourceRef.value : this.sourceRef,
+      parentTaskId: data.parentTaskId.present
+          ? data.parentTaskId.value
+          : this.parentTaskId,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      result: data.result.present ? data.result.value : this.result,
+      exception: data.exception.present ? data.exception.value : this.exception,
+      approval: data.approval.present ? data.approval.value : this.approval,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+      localDraft: data.localDraft.present
+          ? data.localDraft.value
+          : this.localDraft,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WmsTaskRow(')
+          ..write('id: $id, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('localUpdatedAt: $localUpdatedAt, ')
+          ..write('taskType: $taskType, ')
+          ..write('status: $status, ')
+          ..write('priority: $priority, ')
+          ..write('reference: $reference, ')
+          ..write('warehouseId: $warehouseId, ')
+          ..write('assignedTo: $assignedTo, ')
+          ..write('sourceType: $sourceType, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('sourceRef: $sourceRef, ')
+          ..write('parentTaskId: $parentTaskId, ')
+          ..write('payload: $payload, ')
+          ..write('result: $result, ')
+          ..write('exception: $exception, ')
+          ..write('approval: $approval, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('localDraft: $localDraft')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    serverVersion,
+    syncStatus,
+    isDeleted,
+    serverUpdatedAt,
+    localUpdatedAt,
+    taskType,
+    status,
+    priority,
+    reference,
+    warehouseId,
+    assignedTo,
+    sourceType,
+    sourceId,
+    sourceRef,
+    parentTaskId,
+    payload,
+    result,
+    exception,
+    approval,
+    createdAt,
+    startedAt,
+    completedAt,
+    localDraft,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WmsTaskRow &&
+          other.id == this.id &&
+          other.serverVersion == this.serverVersion &&
+          other.syncStatus == this.syncStatus &&
+          other.isDeleted == this.isDeleted &&
+          other.serverUpdatedAt == this.serverUpdatedAt &&
+          other.localUpdatedAt == this.localUpdatedAt &&
+          other.taskType == this.taskType &&
+          other.status == this.status &&
+          other.priority == this.priority &&
+          other.reference == this.reference &&
+          other.warehouseId == this.warehouseId &&
+          other.assignedTo == this.assignedTo &&
+          other.sourceType == this.sourceType &&
+          other.sourceId == this.sourceId &&
+          other.sourceRef == this.sourceRef &&
+          other.parentTaskId == this.parentTaskId &&
+          other.payload == this.payload &&
+          other.result == this.result &&
+          other.exception == this.exception &&
+          other.approval == this.approval &&
+          other.createdAt == this.createdAt &&
+          other.startedAt == this.startedAt &&
+          other.completedAt == this.completedAt &&
+          other.localDraft == this.localDraft);
+}
+
+class WmsTasksCompanion extends UpdateCompanion<WmsTaskRow> {
+  final Value<String> id;
+  final Value<String?> serverVersion;
+  final Value<EntitySyncStatus> syncStatus;
+  final Value<bool> isDeleted;
+  final Value<DateTime?> serverUpdatedAt;
+  final Value<DateTime> localUpdatedAt;
+  final Value<String> taskType;
+  final Value<String> status;
+  final Value<int> priority;
+  final Value<String> reference;
+  final Value<String?> warehouseId;
+  final Value<String?> assignedTo;
+  final Value<String?> sourceType;
+  final Value<String?> sourceId;
+  final Value<String?> sourceRef;
+  final Value<String?> parentTaskId;
+  final Value<Map<String, dynamic>> payload;
+  final Value<Map<String, dynamic>?> result;
+  final Value<Map<String, dynamic>?> exception;
+  final Value<Map<String, dynamic>?> approval;
+  final Value<DateTime?> createdAt;
+  final Value<DateTime?> startedAt;
+  final Value<DateTime?> completedAt;
+  final Value<Map<String, dynamic>?> localDraft;
+  final Value<int> rowid;
+  const WmsTasksCompanion({
+    this.id = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.localUpdatedAt = const Value.absent(),
+    this.taskType = const Value.absent(),
+    this.status = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.warehouseId = const Value.absent(),
+    this.assignedTo = const Value.absent(),
+    this.sourceType = const Value.absent(),
+    this.sourceId = const Value.absent(),
+    this.sourceRef = const Value.absent(),
+    this.parentTaskId = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.result = const Value.absent(),
+    this.exception = const Value.absent(),
+    this.approval = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.localDraft = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WmsTasksCompanion.insert({
+    required String id,
+    this.serverVersion = const Value.absent(),
+    required EntitySyncStatus syncStatus,
+    this.isDeleted = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    required DateTime localUpdatedAt,
+    required String taskType,
+    this.status = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.warehouseId = const Value.absent(),
+    this.assignedTo = const Value.absent(),
+    this.sourceType = const Value.absent(),
+    this.sourceId = const Value.absent(),
+    this.sourceRef = const Value.absent(),
+    this.parentTaskId = const Value.absent(),
+    required Map<String, dynamic> payload,
+    this.result = const Value.absent(),
+    this.exception = const Value.absent(),
+    this.approval = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.localDraft = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       syncStatus = Value(syncStatus),
+       localUpdatedAt = Value(localUpdatedAt),
+       taskType = Value(taskType),
+       payload = Value(payload);
+  static Insertable<WmsTaskRow> custom({
+    Expression<String>? id,
+    Expression<String>? serverVersion,
+    Expression<String>? syncStatus,
+    Expression<bool>? isDeleted,
+    Expression<DateTime>? serverUpdatedAt,
+    Expression<DateTime>? localUpdatedAt,
+    Expression<String>? taskType,
+    Expression<String>? status,
+    Expression<int>? priority,
+    Expression<String>? reference,
+    Expression<String>? warehouseId,
+    Expression<String>? assignedTo,
+    Expression<String>? sourceType,
+    Expression<String>? sourceId,
+    Expression<String>? sourceRef,
+    Expression<String>? parentTaskId,
+    Expression<String>? payload,
+    Expression<String>? result,
+    Expression<String>? exception,
+    Expression<String>? approval,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? completedAt,
+    Expression<String>? localDraft,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (serverVersion != null) 'server_version': serverVersion,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
+      if (localUpdatedAt != null) 'local_updated_at': localUpdatedAt,
+      if (taskType != null) 'task_type': taskType,
+      if (status != null) 'status': status,
+      if (priority != null) 'priority': priority,
+      if (reference != null) 'reference': reference,
+      if (warehouseId != null) 'warehouse_id': warehouseId,
+      if (assignedTo != null) 'assigned_to': assignedTo,
+      if (sourceType != null) 'source_type': sourceType,
+      if (sourceId != null) 'source_id': sourceId,
+      if (sourceRef != null) 'source_ref': sourceRef,
+      if (parentTaskId != null) 'parent_task_id': parentTaskId,
+      if (payload != null) 'payload': payload,
+      if (result != null) 'result': result,
+      if (exception != null) 'exception': exception,
+      if (approval != null) 'approval': approval,
+      if (createdAt != null) 'created_at': createdAt,
+      if (startedAt != null) 'started_at': startedAt,
+      if (completedAt != null) 'completed_at': completedAt,
+      if (localDraft != null) 'local_draft': localDraft,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WmsTasksCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? serverVersion,
+    Value<EntitySyncStatus>? syncStatus,
+    Value<bool>? isDeleted,
+    Value<DateTime?>? serverUpdatedAt,
+    Value<DateTime>? localUpdatedAt,
+    Value<String>? taskType,
+    Value<String>? status,
+    Value<int>? priority,
+    Value<String>? reference,
+    Value<String?>? warehouseId,
+    Value<String?>? assignedTo,
+    Value<String?>? sourceType,
+    Value<String?>? sourceId,
+    Value<String?>? sourceRef,
+    Value<String?>? parentTaskId,
+    Value<Map<String, dynamic>>? payload,
+    Value<Map<String, dynamic>?>? result,
+    Value<Map<String, dynamic>?>? exception,
+    Value<Map<String, dynamic>?>? approval,
+    Value<DateTime?>? createdAt,
+    Value<DateTime?>? startedAt,
+    Value<DateTime?>? completedAt,
+    Value<Map<String, dynamic>?>? localDraft,
+    Value<int>? rowid,
+  }) {
+    return WmsTasksCompanion(
+      id: id ?? this.id,
+      serverVersion: serverVersion ?? this.serverVersion,
+      syncStatus: syncStatus ?? this.syncStatus,
+      isDeleted: isDeleted ?? this.isDeleted,
+      serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
+      localUpdatedAt: localUpdatedAt ?? this.localUpdatedAt,
+      taskType: taskType ?? this.taskType,
+      status: status ?? this.status,
+      priority: priority ?? this.priority,
+      reference: reference ?? this.reference,
+      warehouseId: warehouseId ?? this.warehouseId,
+      assignedTo: assignedTo ?? this.assignedTo,
+      sourceType: sourceType ?? this.sourceType,
+      sourceId: sourceId ?? this.sourceId,
+      sourceRef: sourceRef ?? this.sourceRef,
+      parentTaskId: parentTaskId ?? this.parentTaskId,
+      payload: payload ?? this.payload,
+      result: result ?? this.result,
+      exception: exception ?? this.exception,
+      approval: approval ?? this.approval,
+      createdAt: createdAt ?? this.createdAt,
+      startedAt: startedAt ?? this.startedAt,
+      completedAt: completedAt ?? this.completedAt,
+      localDraft: localDraft ?? this.localDraft,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (serverVersion.present) {
+      map['server_version'] = Variable<String>(serverVersion.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(
+        $WmsTasksTable.$convertersyncStatus.toSql(syncStatus.value),
+      );
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (serverUpdatedAt.present) {
+      map['server_updated_at'] = Variable<DateTime>(serverUpdatedAt.value);
+    }
+    if (localUpdatedAt.present) {
+      map['local_updated_at'] = Variable<DateTime>(localUpdatedAt.value);
+    }
+    if (taskType.present) {
+      map['task_type'] = Variable<String>(taskType.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<int>(priority.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (warehouseId.present) {
+      map['warehouse_id'] = Variable<String>(warehouseId.value);
+    }
+    if (assignedTo.present) {
+      map['assigned_to'] = Variable<String>(assignedTo.value);
+    }
+    if (sourceType.present) {
+      map['source_type'] = Variable<String>(sourceType.value);
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (sourceRef.present) {
+      map['source_ref'] = Variable<String>(sourceRef.value);
+    }
+    if (parentTaskId.present) {
+      map['parent_task_id'] = Variable<String>(parentTaskId.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(
+        $WmsTasksTable.$converterpayload.toSql(payload.value),
+      );
+    }
+    if (result.present) {
+      map['result'] = Variable<String>(
+        $WmsTasksTable.$converterresultn.toSql(result.value),
+      );
+    }
+    if (exception.present) {
+      map['exception'] = Variable<String>(
+        $WmsTasksTable.$converterexceptionn.toSql(exception.value),
+      );
+    }
+    if (approval.present) {
+      map['approval'] = Variable<String>(
+        $WmsTasksTable.$converterapprovaln.toSql(approval.value),
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    if (localDraft.present) {
+      map['local_draft'] = Variable<String>(
+        $WmsTasksTable.$converterlocalDraftn.toSql(localDraft.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WmsTasksCompanion(')
+          ..write('id: $id, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('localUpdatedAt: $localUpdatedAt, ')
+          ..write('taskType: $taskType, ')
+          ..write('status: $status, ')
+          ..write('priority: $priority, ')
+          ..write('reference: $reference, ')
+          ..write('warehouseId: $warehouseId, ')
+          ..write('assignedTo: $assignedTo, ')
+          ..write('sourceType: $sourceType, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('sourceRef: $sourceRef, ')
+          ..write('parentTaskId: $parentTaskId, ')
+          ..write('payload: $payload, ')
+          ..write('result: $result, ')
+          ..write('exception: $exception, ')
+          ..write('approval: $approval, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('localDraft: $localDraft, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $WmsStockOpsTable extends WmsStockOps
     with TableInfo<$WmsStockOpsTable, WmsStockOpRow> {
   @override
@@ -12255,6 +13627,7 @@ abstract class _$OfflineDatabase extends GeneratedDatabase {
   late final $WmsPutawayTasksTable wmsPutawayTasks = $WmsPutawayTasksTable(
     this,
   );
+  late final $WmsTasksTable wmsTasks = $WmsTasksTable(this);
   late final $WmsStockOpsTable wmsStockOps = $WmsStockOpsTable(this);
   late final Index idxCustomerCommentsCustomer = Index(
     'idx_customer_comments_customer',
@@ -12332,6 +13705,14 @@ abstract class _$OfflineDatabase extends GeneratedDatabase {
     'idx_wms_putaway_status',
     'CREATE INDEX idx_wms_putaway_status ON wms_putaway_tasks (status)',
   );
+  late final Index idxWmsTaskStatus = Index(
+    'idx_wms_task_status',
+    'CREATE INDEX idx_wms_task_status ON wms_task (status)',
+  );
+  late final Index idxWmsTaskAssigned = Index(
+    'idx_wms_task_assigned',
+    'CREATE INDEX idx_wms_task_assigned ON wms_task (assigned_to)',
+  );
   late final Index idxWmsStockOpsStatus = Index(
     'idx_wms_stock_ops_status',
     'CREATE INDEX idx_wms_stock_ops_status ON wms_stock_ops (sync_status)',
@@ -12357,6 +13738,7 @@ abstract class _$OfflineDatabase extends GeneratedDatabase {
     wmsAsns,
     wmsReceivingLines,
     wmsPutawayTasks,
+    wmsTasks,
     wmsStockOps,
     idxCustomerCommentsCustomer,
     idxOutboxEntity,
@@ -12377,6 +13759,8 @@ abstract class _$OfflineDatabase extends GeneratedDatabase {
     idxWmsAsnsStatus,
     idxWmsReceivingLinesAsn,
     idxWmsPutawayStatus,
+    idxWmsTaskStatus,
+    idxWmsTaskAssigned,
     idxWmsStockOpsStatus,
   ];
 }
@@ -18032,6 +19416,626 @@ typedef $$WmsPutawayTasksTableProcessedTableManager =
       WmsPutawayTaskRow,
       PrefetchHooks Function()
     >;
+typedef $$WmsTasksTableCreateCompanionBuilder =
+    WmsTasksCompanion Function({
+      required String id,
+      Value<String?> serverVersion,
+      required EntitySyncStatus syncStatus,
+      Value<bool> isDeleted,
+      Value<DateTime?> serverUpdatedAt,
+      required DateTime localUpdatedAt,
+      required String taskType,
+      Value<String> status,
+      Value<int> priority,
+      Value<String> reference,
+      Value<String?> warehouseId,
+      Value<String?> assignedTo,
+      Value<String?> sourceType,
+      Value<String?> sourceId,
+      Value<String?> sourceRef,
+      Value<String?> parentTaskId,
+      required Map<String, dynamic> payload,
+      Value<Map<String, dynamic>?> result,
+      Value<Map<String, dynamic>?> exception,
+      Value<Map<String, dynamic>?> approval,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> startedAt,
+      Value<DateTime?> completedAt,
+      Value<Map<String, dynamic>?> localDraft,
+      Value<int> rowid,
+    });
+typedef $$WmsTasksTableUpdateCompanionBuilder =
+    WmsTasksCompanion Function({
+      Value<String> id,
+      Value<String?> serverVersion,
+      Value<EntitySyncStatus> syncStatus,
+      Value<bool> isDeleted,
+      Value<DateTime?> serverUpdatedAt,
+      Value<DateTime> localUpdatedAt,
+      Value<String> taskType,
+      Value<String> status,
+      Value<int> priority,
+      Value<String> reference,
+      Value<String?> warehouseId,
+      Value<String?> assignedTo,
+      Value<String?> sourceType,
+      Value<String?> sourceId,
+      Value<String?> sourceRef,
+      Value<String?> parentTaskId,
+      Value<Map<String, dynamic>> payload,
+      Value<Map<String, dynamic>?> result,
+      Value<Map<String, dynamic>?> exception,
+      Value<Map<String, dynamic>?> approval,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> startedAt,
+      Value<DateTime?> completedAt,
+      Value<Map<String, dynamic>?> localDraft,
+      Value<int> rowid,
+    });
+
+class $$WmsTasksTableFilterComposer
+    extends Composer<_$OfflineDatabase, $WmsTasksTable> {
+  $$WmsTasksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<EntitySyncStatus, EntitySyncStatus, String>
+  get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get localUpdatedAt => $composableBuilder(
+    column: $table.localUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskType => $composableBuilder(
+    column: $table.taskType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get warehouseId => $composableBuilder(
+    column: $table.warehouseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get assignedTo => $composableBuilder(
+    column: $table.assignedTo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceRef => $composableBuilder(
+    column: $table.sourceRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parentTaskId => $composableBuilder(
+    column: $table.parentTaskId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, dynamic>,
+    Map<String, dynamic>,
+    String
+  >
+  get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, dynamic>?,
+    Map<String, dynamic>,
+    String
+  >
+  get result => $composableBuilder(
+    column: $table.result,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, dynamic>?,
+    Map<String, dynamic>,
+    String
+  >
+  get exception => $composableBuilder(
+    column: $table.exception,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, dynamic>?,
+    Map<String, dynamic>,
+    String
+  >
+  get approval => $composableBuilder(
+    column: $table.approval,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, dynamic>?,
+    Map<String, dynamic>,
+    String
+  >
+  get localDraft => $composableBuilder(
+    column: $table.localDraft,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+}
+
+class $$WmsTasksTableOrderingComposer
+    extends Composer<_$OfflineDatabase, $WmsTasksTable> {
+  $$WmsTasksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get localUpdatedAt => $composableBuilder(
+    column: $table.localUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskType => $composableBuilder(
+    column: $table.taskType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get warehouseId => $composableBuilder(
+    column: $table.warehouseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get assignedTo => $composableBuilder(
+    column: $table.assignedTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceRef => $composableBuilder(
+    column: $table.sourceRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get parentTaskId => $composableBuilder(
+    column: $table.parentTaskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get result => $composableBuilder(
+    column: $table.result,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exception => $composableBuilder(
+    column: $table.exception,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get approval => $composableBuilder(
+    column: $table.approval,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDraft => $composableBuilder(
+    column: $table.localDraft,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WmsTasksTableAnnotationComposer
+    extends Composer<_$OfflineDatabase, $WmsTasksTable> {
+  $$WmsTasksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<EntitySyncStatus, String> get syncStatus =>
+      $composableBuilder(
+        column: $table.syncStatus,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get localUpdatedAt => $composableBuilder(
+    column: $table.localUpdatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get taskType =>
+      $composableBuilder(column: $table.taskType, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<String> get warehouseId => $composableBuilder(
+    column: $table.warehouseId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get assignedTo => $composableBuilder(
+    column: $table.assignedTo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceRef =>
+      $composableBuilder(column: $table.sourceRef, builder: (column) => column);
+
+  GeneratedColumn<String> get parentTaskId => $composableBuilder(
+    column: $table.parentTaskId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<Map<String, dynamic>, String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, dynamic>?, String> get result =>
+      $composableBuilder(column: $table.result, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, dynamic>?, String>
+  get exception =>
+      $composableBuilder(column: $table.exception, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, dynamic>?, String>
+  get approval =>
+      $composableBuilder(column: $table.approval, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<Map<String, dynamic>?, String>
+  get localDraft => $composableBuilder(
+    column: $table.localDraft,
+    builder: (column) => column,
+  );
+}
+
+class $$WmsTasksTableTableManager
+    extends
+        RootTableManager<
+          _$OfflineDatabase,
+          $WmsTasksTable,
+          WmsTaskRow,
+          $$WmsTasksTableFilterComposer,
+          $$WmsTasksTableOrderingComposer,
+          $$WmsTasksTableAnnotationComposer,
+          $$WmsTasksTableCreateCompanionBuilder,
+          $$WmsTasksTableUpdateCompanionBuilder,
+          (
+            WmsTaskRow,
+            BaseReferences<_$OfflineDatabase, $WmsTasksTable, WmsTaskRow>,
+          ),
+          WmsTaskRow,
+          PrefetchHooks Function()
+        > {
+  $$WmsTasksTableTableManager(_$OfflineDatabase db, $WmsTasksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WmsTasksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WmsTasksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WmsTasksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> serverVersion = const Value.absent(),
+                Value<EntitySyncStatus> syncStatus = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                Value<DateTime?> serverUpdatedAt = const Value.absent(),
+                Value<DateTime> localUpdatedAt = const Value.absent(),
+                Value<String> taskType = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> priority = const Value.absent(),
+                Value<String> reference = const Value.absent(),
+                Value<String?> warehouseId = const Value.absent(),
+                Value<String?> assignedTo = const Value.absent(),
+                Value<String?> sourceType = const Value.absent(),
+                Value<String?> sourceId = const Value.absent(),
+                Value<String?> sourceRef = const Value.absent(),
+                Value<String?> parentTaskId = const Value.absent(),
+                Value<Map<String, dynamic>> payload = const Value.absent(),
+                Value<Map<String, dynamic>?> result = const Value.absent(),
+                Value<Map<String, dynamic>?> exception = const Value.absent(),
+                Value<Map<String, dynamic>?> approval = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> startedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<Map<String, dynamic>?> localDraft = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WmsTasksCompanion(
+                id: id,
+                serverVersion: serverVersion,
+                syncStatus: syncStatus,
+                isDeleted: isDeleted,
+                serverUpdatedAt: serverUpdatedAt,
+                localUpdatedAt: localUpdatedAt,
+                taskType: taskType,
+                status: status,
+                priority: priority,
+                reference: reference,
+                warehouseId: warehouseId,
+                assignedTo: assignedTo,
+                sourceType: sourceType,
+                sourceId: sourceId,
+                sourceRef: sourceRef,
+                parentTaskId: parentTaskId,
+                payload: payload,
+                result: result,
+                exception: exception,
+                approval: approval,
+                createdAt: createdAt,
+                startedAt: startedAt,
+                completedAt: completedAt,
+                localDraft: localDraft,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> serverVersion = const Value.absent(),
+                required EntitySyncStatus syncStatus,
+                Value<bool> isDeleted = const Value.absent(),
+                Value<DateTime?> serverUpdatedAt = const Value.absent(),
+                required DateTime localUpdatedAt,
+                required String taskType,
+                Value<String> status = const Value.absent(),
+                Value<int> priority = const Value.absent(),
+                Value<String> reference = const Value.absent(),
+                Value<String?> warehouseId = const Value.absent(),
+                Value<String?> assignedTo = const Value.absent(),
+                Value<String?> sourceType = const Value.absent(),
+                Value<String?> sourceId = const Value.absent(),
+                Value<String?> sourceRef = const Value.absent(),
+                Value<String?> parentTaskId = const Value.absent(),
+                required Map<String, dynamic> payload,
+                Value<Map<String, dynamic>?> result = const Value.absent(),
+                Value<Map<String, dynamic>?> exception = const Value.absent(),
+                Value<Map<String, dynamic>?> approval = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> startedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<Map<String, dynamic>?> localDraft = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WmsTasksCompanion.insert(
+                id: id,
+                serverVersion: serverVersion,
+                syncStatus: syncStatus,
+                isDeleted: isDeleted,
+                serverUpdatedAt: serverUpdatedAt,
+                localUpdatedAt: localUpdatedAt,
+                taskType: taskType,
+                status: status,
+                priority: priority,
+                reference: reference,
+                warehouseId: warehouseId,
+                assignedTo: assignedTo,
+                sourceType: sourceType,
+                sourceId: sourceId,
+                sourceRef: sourceRef,
+                parentTaskId: parentTaskId,
+                payload: payload,
+                result: result,
+                exception: exception,
+                approval: approval,
+                createdAt: createdAt,
+                startedAt: startedAt,
+                completedAt: completedAt,
+                localDraft: localDraft,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WmsTasksTable, WmsTaskRow>(table),
+                  BaseReferences<_$OfflineDatabase, $WmsTasksTable, WmsTaskRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WmsTasksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$OfflineDatabase,
+      $WmsTasksTable,
+      WmsTaskRow,
+      $$WmsTasksTableFilterComposer,
+      $$WmsTasksTableOrderingComposer,
+      $$WmsTasksTableAnnotationComposer,
+      $$WmsTasksTableCreateCompanionBuilder,
+      $$WmsTasksTableUpdateCompanionBuilder,
+      (
+        WmsTaskRow,
+        BaseReferences<_$OfflineDatabase, $WmsTasksTable, WmsTaskRow>,
+      ),
+      WmsTaskRow,
+      PrefetchHooks Function()
+    >;
 typedef $$WmsStockOpsTableCreateCompanionBuilder =
     WmsStockOpsCompanion Function({
       required String id,
@@ -18373,6 +20377,8 @@ class $OfflineDatabaseManager {
       $$WmsReceivingLinesTableTableManager(_db, _db.wmsReceivingLines);
   $$WmsPutawayTasksTableTableManager get wmsPutawayTasks =>
       $$WmsPutawayTasksTableTableManager(_db, _db.wmsPutawayTasks);
+  $$WmsTasksTableTableManager get wmsTasks =>
+      $$WmsTasksTableTableManager(_db, _db.wmsTasks);
   $$WmsStockOpsTableTableManager get wmsStockOps =>
       $$WmsStockOpsTableTableManager(_db, _db.wmsStockOps);
 }

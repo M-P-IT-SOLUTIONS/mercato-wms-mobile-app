@@ -6,6 +6,8 @@ import '../db/database.dart';
 import '../model/enums.dart';
 import '../outbox/outbox_store.dart';
 import 'wms_entity_types.dart';
+import 'wms_task_model.dart';
+import 'wms_task_rules.dart';
 
 /// Thrown when a local action is not allowed in the current local state
 /// (the server would reject it anyway). The message is user-facing (Polish).
@@ -141,6 +143,170 @@ class WmsRepository {
         apply(row).copyWith(
           syncStatus: Value(
             await _outbox.hasConflict(WmsEntityTypes.putawayTask, taskId)
+                ? EntitySyncStatus.conflict
+                : EntitySyncStatus.pending,
+          ),
+          localUpdatedAt: Value(_clock.now()),
+        ),
+      );
+    });
+    onLocalChange?.call();
+  }
+
+  // ------------------------------------------------------ universal tasks --
+
+  /// Starts a `wms.task` (`start`). Idempotent for a task already in progress.
+  Future<void> startTask(String taskId) => _task(
+    taskId,
+    command: WmsCommand.start,
+    payload: const {},
+    allowed: TaskStatus.active,
+    apply: (row) => WmsTasksCompanion(
+      status: const Value(TaskStatus.inProgress),
+      startedAt: row.startedAt == null
+          ? Value(_clock.now().toUtc())
+          : const Value.absent(),
+    ),
+  );
+
+  /// Completes a `wms.task` with the operator's [result] (`complete`).
+  ///
+  /// The result is checked against the plan with the same rules as the
+  /// server (`TaskRules`); an invalid one throws [WmsActionException] with a
+  /// Polish message. The local status is predicted the same way the server
+  /// decides: `awaiting_approval` for a discrepancy, otherwise `done`; the
+  /// server answer (with effects) replaces it after synchronization.
+  Future<void> completeTask(
+    String taskId, {
+    required Map<String, dynamic> result,
+  }) async {
+    final performedAt = _clock.now().toUtc().toIso8601String();
+    final body = {'performedAt': performedAt, ...result};
+    await _task(
+      taskId,
+      command: WmsCommand.complete,
+      payload: {'result': body},
+      allowed: TaskStatus.active,
+      validate: (row) {
+        final issues = TaskRules.validateResult(
+          row.taskType,
+          row.payload,
+          body,
+        );
+        if (issues.isNotEmpty) throw WmsActionException(issues.first.message);
+      },
+      apply: (row) {
+        final reason = TaskRules.approvalReason(
+          row.taskType,
+          row.payload,
+          body,
+        );
+        return WmsTasksCompanion(
+          status: Value(
+            reason == null ? TaskStatus.done : TaskStatus.awaitingApproval,
+          ),
+          result: Value(body),
+          // A new completion replaces an earlier (rejected) decision.
+          approval: reason == null
+              ? const Value(null)
+              : Value({
+                  'required': true,
+                  'reason': reason,
+                  'requestedAt': performedAt,
+                }),
+          completedAt: reason == null
+              ? Value(DateTime.parse(performedAt))
+              : const Value.absent(),
+          localDraft: const Value(null),
+        );
+      },
+    );
+  }
+
+  /// Reports a problem (`report_exception`): the task becomes `blocked`
+  /// until a supervisor reopens or cancels it.
+  Future<void> reportTaskException(
+    String taskId, {
+    required String code,
+    String? message,
+    String? lineKey,
+  }) async {
+    if (!ExceptionCode.all.contains(code)) {
+      throw const WmsActionException('Wybierz rodzaj problemu.');
+    }
+    final text = message?.trim();
+    if (code == ExceptionCode.other && (text == null || text.isEmpty)) {
+      throw const WmsActionException('Opisz problem.');
+    }
+    final reportedAt = _clock.now().toUtc().toIso8601String();
+    await _task(
+      taskId,
+      command: WmsCommand.reportException,
+      payload: {
+        'code': code,
+        if (text != null && text.isNotEmpty) 'message': text,
+        'lineKey': ?lineKey,
+      },
+      allowed: TaskStatus.active,
+      apply: (row) => WmsTasksCompanion(
+        status: const Value(TaskStatus.blocked),
+        exception: Value({
+          'code': code,
+          if (text != null && text.isNotEmpty) 'message': text,
+          'lineKey': ?lineKey,
+          'reportedAt': reportedAt,
+        }),
+      ),
+    );
+  }
+
+  /// Stores (or clears, with `null`) the operator's unfinished run. Local
+  /// only: nothing is queued.
+  Future<void> saveTaskDraft(String taskId, Map<String, dynamic>? draft) =>
+      (_db.update(_db.wmsTasks)..where(
+            (t) =>
+                t.id.equals(taskId) &
+                t.status.isIn([...TaskStatus.active, TaskStatus.blocked]),
+          ))
+          .write(WmsTasksCompanion(localDraft: Value(draft)));
+
+  Future<void> _task(
+    String taskId, {
+    required String command,
+    required Map<String, dynamic> payload,
+    required Set<String> allowed,
+    required WmsTasksCompanion Function(WmsTaskRow row) apply,
+    void Function(WmsTaskRow row)? validate,
+  }) async {
+    await _db.transaction(() async {
+      final row = await (_db.select(
+        _db.wmsTasks,
+      )..where((t) => t.id.equals(taskId))).getSingleOrNull();
+      if (row == null) {
+        throw const WmsActionException('Nie znaleziono zadania.');
+      }
+      if (!allowed.contains(row.status)) {
+        throw WmsActionException(switch (row.status) {
+          TaskStatus.blocked =>
+            'Zadanie jest zablokowane. Czeka na decyzję kierownika.',
+          TaskStatus.awaitingApproval =>
+            'Zadanie czeka na zatwierdzenie kierownika.',
+          _ => 'To zadanie jest już zakończone lub anulowane.',
+        });
+      }
+      validate?.call(row);
+      await _outbox.enqueue(
+        opType: OpType.update,
+        entityType: WmsEntityTypes.task,
+        entityId: taskId,
+        payload: {'action': command, ...payload},
+        baseVersion: row.serverVersion,
+        coalesce: false,
+      );
+      await (_db.update(_db.wmsTasks)..where((t) => t.id.equals(taskId))).write(
+        apply(row).copyWith(
+          syncStatus: Value(
+            await _outbox.hasConflict(WmsEntityTypes.task, taskId)
                 ? EntitySyncStatus.conflict
                 : EntitySyncStatus.pending,
           ),

@@ -36,7 +36,7 @@ void main() {
   testWidgets(
     'operator terminal: my tasks -> scans -> finish offline -> sync',
     (tester) async {
-      tester.view.physicalSize = const Size(1080, 3000);
+      tester.view.physicalSize = const Size(1080, 6000);
       tester.view.devicePixelRatio = 2.75;
       addTearDown(tester.view.reset);
 
@@ -62,26 +62,25 @@ void main() {
 
       await tester.pumpWidget(WmsApp(services: services));
       await tester.pump();
-      await tester.tap(find.text('Odkładanie').last);
+      await tester.tap(find.text('Zadania').last);
 
       // --- list: only the operator's tasks, most urgent first.
-      await _settle(tester, find.text('Rękawice robocze L'));
-      expect(find.text('Moje zadania'), findsOneWidget);
-      expect(find.text('Śruba M8 x 40 ocynk'), findsOneWidget);
-      expect(
-        find.text('Nakrętka M8'),
-        findsOneWidget,
-      ); // task-4 is a colleague's
+      await _settle(tester, find.text('Rękawice robocze L · 30'));
+      expect(find.text('Zadania'), findsWidgets);
+      expect(find.text('Śruba M8 x 40 ocynk · 50'), findsOneWidget);
+      expect(find.text('Nakrętka M8 · 40'), findsOneWidget);
+      // task-4 is a colleague's: not in this operator's queue.
+      expect(find.text('Nakrętka M8 · 10'), findsNothing);
       expect(find.text('PRZ-01  →  dowolna lokalizacja'), findsNWidgets(2));
       expect(find.text('PRZ-01  →  A-01-02'), findsOneWidget);
-      final gloves = tester.getTopLeft(find.text('Rękawice robocze L')).dy;
-      final bolts = tester.getTopLeft(find.text('Śruba M8 x 40 ocynk')).dy;
+      final gloves = tester.getTopLeft(find.text('Rękawice robocze L · 30')).dy;
+      final bolts = tester.getTopLeft(find.text('Śruba M8 x 40 ocynk · 50')).dy;
       expect(gloves, lessThan(bolts)); // priority 3 before 5
       // The operator can neither take nor cancel tasks here.
       expect(find.text('Przejmij zadanie'), findsNothing);
 
       // --- details: start.
-      await tester.tap(find.text('Rękawice robocze L'));
+      await tester.tap(find.text('Rękawice robocze L · 30'));
       await _settle(tester, find.text('Rozpocznij'));
       expect(find.text('Anuluj zadanie'), findsNothing);
       await tester.tap(find.text('Rozpocznij'));
@@ -164,12 +163,12 @@ void main() {
       // --- the active list no longer has it; history does, with the result.
       await tester.pumpWidget(WmsApp(services: services));
       await tester.pump();
-      await tester.tap(find.text('Odkładanie').last);
-      await _settle(tester, find.text('Śruba M8 x 40 ocynk'));
-      expect(find.text('Rękawice robocze L'), findsNothing);
-      await tester.tap(find.text('Historia'));
-      await _settle(tester, find.text('Rękawice robocze L'));
-      await tester.tap(find.text('Rękawice robocze L'));
+      await tester.tap(find.text('Zadania').last);
+      await _settle(tester, find.text('Śruba M8 x 40 ocynk · 50'));
+      expect(find.text('Rękawice robocze L · 30'), findsNothing);
+      await tester.tap(find.textContaining('Historia'));
+      await _settle(tester, find.text('Rękawice robocze L · 30'));
+      await tester.tap(find.text('Rękawice robocze L · 30'));
       await _settle(tester, find.byKey(const ValueKey('outcome')));
       expect(find.text('Zakończone'), findsWidgets);
       expect(find.byKey(const ValueKey('result')), findsOneWidget);
@@ -189,7 +188,7 @@ void main() {
   testWidgets(
     'a server rejection (FORBIDDEN) is shown as an error',
     (tester) async {
-      tester.view.physicalSize = const Size(1080, 3000);
+      tester.view.physicalSize = const Size(1080, 6000);
       tester.view.devicePixelRatio = 2.75;
       addTearDown(tester.view.reset);
 
@@ -226,12 +225,12 @@ void main() {
 
       await tester.pumpWidget(WmsApp(services: services));
       await tester.pump();
-      await tester.tap(find.text('Odkładanie').last);
+      await tester.tap(find.text('Zadania').last);
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text('Historia'));
-      await _settle(tester, find.text('Rękawice robocze L'));
+      await tester.tap(find.textContaining('Historia'));
+      await _settle(tester, find.text('Rękawice robocze L · 30'));
       expect(find.text('Odrzucone przez serwer'), findsOneWidget);
-      await tester.tap(find.text('Rękawice robocze L'));
+      await tester.tap(find.text('Rękawice robocze L · 30'));
       await _settle(tester, find.byKey(const ValueKey('outcome')));
       expect(find.text('Błąd operacji'), findsOneWidget);
       await _settle(

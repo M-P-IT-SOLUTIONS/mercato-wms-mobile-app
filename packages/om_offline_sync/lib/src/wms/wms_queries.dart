@@ -5,6 +5,7 @@ import '../db/database.dart';
 import '../model/enums.dart';
 import 'stock_overlay.dart';
 import 'wms_entity_types.dart';
+import 'wms_task_model.dart';
 
 /// Names for ids: locations, SKUs, warehouses, lots. Loaded from the local
 /// cache; offline-safe. Used by the UI to show codes instead of UUIDs and to
@@ -80,6 +81,77 @@ class WmsDirectory {
   static String _short(String id) => id.length <= 8 ? id : id.substring(0, 8);
 }
 
+/// One entry of the operator's common queue: a putaway task
+/// (`wms.putaway_task`) or a universal task (`wms.task`).
+class WorkItem {
+  WorkItem.putaway(WmsPutawayTaskRow row)
+    : id = row.id,
+      isPutaway = true,
+      taskType = TaskType.putaway,
+      status = row.status,
+      priority = row.priority,
+      createdAt = row.createdAt,
+      updatedAt = row.localUpdatedAt,
+      syncStatus = row.syncStatus,
+      putawayRow = row,
+      taskRow = null;
+
+  WorkItem.task(WmsTaskRow row)
+    : id = row.id,
+      isPutaway = false,
+      taskType = row.taskType,
+      status = row.status,
+      priority = row.priority,
+      createdAt = row.createdAt,
+      updatedAt = row.localUpdatedAt,
+      syncStatus = row.syncStatus,
+      putawayRow = null,
+      taskRow = row;
+
+  final String id;
+  final bool isPutaway;
+  final String taskType;
+  final String status;
+  final int priority;
+  final DateTime? createdAt;
+  final DateTime updatedAt;
+  final EntitySyncStatus syncStatus;
+  final WmsPutawayTaskRow? putawayRow;
+  final WmsTaskRow? taskRow;
+
+  WorkSegment get segment => segmentOfStatus(status);
+
+  /// The moment used to order equally urgent tasks (the oldest first).
+  DateTime get orderTime => createdAt ?? updatedAt;
+}
+
+/// Ordering and filtering of the common task queue.
+abstract final class WorkQueue {
+  /// Most urgent first: `priority` ascending (a smaller number is more
+  /// urgent), then creation time (the oldest first), then id (stable).
+  static int compareUrgency(WorkItem a, WorkItem b) {
+    final byPriority = a.priority.compareTo(b.priority);
+    if (byPriority != 0) return byPriority;
+    final byTime = a.orderTime.compareTo(b.orderTime);
+    return byTime != 0 ? byTime : a.id.compareTo(b.id);
+  }
+
+  /// The items of one [segment], sorted. History is shown the other way
+  /// round (the latest change first).
+  static List<WorkItem> build({
+    required List<WorkItem> items,
+    required WorkSegment segment,
+  }) {
+    final shown = items.where((i) => i.segment == segment).toList();
+    if (segment == WorkSegment.history) {
+      shown.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    } else {
+      shown.sort(compareUrgency);
+    }
+    return shown;
+  }
+}
+
 /// Numbers for the dashboard (computed from the local cache).
 class WmsDashboardStats {
   const WmsDashboardStats({
@@ -89,6 +161,8 @@ class WmsDashboardStats {
     this.expiredLots = 0,
     this.openPutaway = 0,
     this.inProgressPutaway = 0,
+    this.myActiveTasks = 0,
+    this.myAttentionTasks = 0,
     this.expectedAsns = 0,
     this.openReceivingLines = 0,
     this.movementsToday = 0,
@@ -99,8 +173,18 @@ class WmsDashboardStats {
   final int belowSafetySkus;
   final int expiringLots;
   final int expiredLots;
+
+  /// Putaway tasks of the signed-in user (open / in progress).
   final int openPutaway;
   final int inProgressPutaway;
+
+  /// Active tasks (open / in progress) of the signed-in user: putaway and
+  /// universal tasks together.
+  final int myActiveTasks;
+
+  /// Tasks of the signed-in user that wait for a supervisor (blocked or
+  /// awaiting approval).
+  final int myAttentionTasks;
   final int expectedAsns;
   final int openReceivingLines;
   final int movementsToday;
@@ -236,6 +320,44 @@ class WmsQueries {
     _db.wmsPutawayTasks,
   )..where((t) => t.id.equals(id))).watchSingleOrNull();
 
+  Stream<WmsTaskRow?> watchTask(String id) => (_db.select(
+    _db.wmsTasks,
+  )..where((t) => t.id.equals(id))).watchSingleOrNull();
+
+  /// Every task assigned to [userId] (putaway + universal), unsorted.
+  Future<List<WorkItem>> loadWorkItems(String userId) async {
+    final putaway = await (_db.select(
+      _db.wmsPutawayTasks,
+    )..where((t) => t.assignedTo.equals(userId))).get();
+    final tasks = await (_db.select(
+      _db.wmsTasks,
+    )..where((t) => t.assignedTo.equals(userId))).get();
+    return [
+      for (final p in putaway) WorkItem.putaway(p),
+      for (final t in tasks) WorkItem.task(t),
+    ];
+  }
+
+  /// The common queue ("Zadania") of one user for one list [segment]: only
+  /// tasks assigned to that user, most urgent first.
+  Stream<List<WorkItem>> watchWorkQueue({
+    required String userId,
+    required WorkSegment segment,
+  }) => _computed({_db.wmsPutawayTasks, _db.wmsTasks}, () async {
+    final items = await loadWorkItems(userId);
+    return WorkQueue.build(items: items, segment: segment);
+  });
+
+  /// Number of tasks of [userId] per list segment (segment tab badges).
+  Stream<Map<WorkSegment, int>> watchWorkCounts(String userId) =>
+      _computed({_db.wmsPutawayTasks, _db.wmsTasks}, () async {
+        final items = await loadWorkItems(userId);
+        return {
+          for (final s in WorkSegment.values)
+            s: items.where((i) => i.segment == s).length,
+        };
+      });
+
   Stream<List<WmsSkuRow>> watchSkus() => (_db.select(
     _db.wmsSkus,
   )..orderBy([(t) => OrderingTerm.asc(t.sku)])).watch();
@@ -287,21 +409,26 @@ class WmsQueries {
 
   // --------------------------------------------------------- dashboard --
 
+  /// [userId]: the signed-in user; the task counters only count tasks
+  /// assigned to them (`null` = no user, so no tasks).
   Stream<WmsDashboardStats> watchDashboard({
+    String? userId,
     Duration expiryHorizon = const Duration(days: 30),
   }) => _computed({
     _db.wmsBalances,
     _db.wmsSkus,
     _db.wmsLots,
     _db.wmsPutawayTasks,
+    _db.wmsTasks,
     _db.wmsAsns,
     _db.wmsReceivingLines,
     _db.wmsMovements,
     _db.wmsStockOps,
     _db.outboxOperations,
-  }, () => loadDashboard(expiryHorizon: expiryHorizon));
+  }, () => loadDashboard(userId: userId, expiryHorizon: expiryHorizon));
 
   Future<WmsDashboardStats> loadDashboard({
+    String? userId,
     Duration expiryHorizon = const Duration(days: 30),
   }) async {
     final now = _clock.now();
@@ -337,7 +464,15 @@ class WmsQueries {
       }
     }
 
-    final tasks = await _db.select(_db.wmsPutawayTasks).get();
+    // Task counters are the signed-in user's own (a colleague's tasks are
+    // not theirs to do).
+    final work = userId == null
+        ? const <WorkItem>[]
+        : await loadWorkItems(userId);
+    final tasks = [
+      for (final w in work)
+        if (w.isPutaway) w.putawayRow!,
+    ];
     final asns = await _db.select(_db.wmsAsns).get();
     final lines = await _db.select(_db.wmsReceivingLines).get();
     final openAsnIds = {
@@ -375,6 +510,10 @@ class WmsQueries {
       openPutaway: tasks.where((t) => t.status == PutawayStatus.open).length,
       inProgressPutaway: tasks
           .where((t) => t.status == PutawayStatus.inProgress)
+          .length,
+      myActiveTasks: work.where((w) => w.segment == WorkSegment.active).length,
+      myAttentionTasks: work
+          .where((w) => w.segment == WorkSegment.attention)
           .length,
       expectedAsns: openAsnIds.length,
       openReceivingLines: lines

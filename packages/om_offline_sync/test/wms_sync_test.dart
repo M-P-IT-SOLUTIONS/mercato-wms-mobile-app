@@ -602,7 +602,7 @@ void main() {
 
   group('dashboard', () {
     test('counts open work and low stock from the local cache', () async {
-      final stats = await phone.queries.loadDashboard();
+      final stats = await phone.queries.loadDashboard(userId: 'user-1');
       expect(stats.openPutaway, 1);
       expect(stats.expectedAsns, 1);
       expect(stats.openReceivingLines, 1);

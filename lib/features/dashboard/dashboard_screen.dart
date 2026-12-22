@@ -3,6 +3,7 @@ import 'package:om_offline_sync/om_offline_sync.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/app_services.dart';
+import '../../app/auth_service.dart';
 import '../../app/directory_controller.dart';
 import '../../ui/widgets.dart';
 
@@ -10,13 +11,15 @@ import '../../ui/widgets.dart';
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key, required this.onNavigate});
 
-  /// Switches the bottom tab (1 = receiving, 2 = putaway, 3 = stock).
+  /// Switches the bottom tab (1 = receiving, 2 = tasks, 3 = stock).
   final ValueChanged<int> onNavigate;
 
   @override
   Widget build(BuildContext context) {
     final services = context.read<AppServices>();
     final directory = context.watch<DirectoryController>();
+    // Task counters are the signed-in user's own, not the whole warehouse's.
+    final userId = context.watch<AuthService>().userId;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Pulpit'),
@@ -33,7 +36,7 @@ class DashboardScreen extends StatelessWidget {
         ],
       ),
       body: StreamBuilder<WmsDashboardStats>(
-        stream: services.queries.watchDashboard(),
+        stream: services.queries.watchDashboard(userId: userId),
         builder: (context, snap) {
           final stats = snap.data;
           if (stats == null) {
@@ -67,11 +70,19 @@ class DashboardScreen extends StatelessWidget {
                     onTap: () => onNavigate(1),
                   ),
                   _Tile(
-                    icon: Icons.shelves,
-                    value: stats.openPutaway + stats.inProgressPutaway,
-                    label: 'Do odłożenia',
+                    icon: Icons.assignment_outlined,
+                    value: stats.myActiveTasks,
+                    label: 'Moje zadania',
                     onTap: () => onNavigate(2),
                   ),
+                  if (stats.myAttentionTasks > 0)
+                    _Tile(
+                      icon: Icons.fact_check_outlined,
+                      value: stats.myAttentionTasks,
+                      label: 'Czeka na kierownika',
+                      color: Colors.orange.shade800,
+                      onTap: () => onNavigate(2),
+                    ),
                   _Tile(
                     icon: Icons.trending_down,
                     value: stats.lowStockSkus,

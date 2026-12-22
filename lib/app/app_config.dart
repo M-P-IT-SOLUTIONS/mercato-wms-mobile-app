@@ -1,3 +1,6 @@
+/// Placeholder prefix: set the company's own GS1 prefix in production.
+const defaultSsccCompanyPrefix = '0000000';
+
 /// Startup configuration, set with `--dart-define`:
 ///
 /// ```
@@ -11,6 +14,7 @@ class AppConfig {
     required this.pushPath,
     required this.pullPath,
     this.periodicSync = const Duration(seconds: 60),
+    this.ssccCompanyPrefix = defaultSsccCompanyPrefix,
   });
 
   factory AppConfig.fromEnvironment() => const AppConfig(
@@ -27,11 +31,19 @@ class AppConfig {
       'OM_PULL_PATH',
       defaultValue: '/api/mobile_sync/pull',
     ),
+    ssccCompanyPrefix: String.fromEnvironment(
+      'SSCC_COMPANY_PREFIX',
+      defaultValue: defaultSsccCompanyPrefix,
+    ),
   );
 
   final String defaultBaseUrl;
   final String pushPath;
   final String pullPath;
+
+  /// 7-digit GS1 company prefix of the SSCC-18 numbers generated when
+  /// packing (`--dart-define=SSCC_COMPANY_PREFIX=...`).
+  final String ssccCompanyPrefix;
 
   /// How often the app syncs while it is open (besides the event triggers).
   final Duration periodicSync;

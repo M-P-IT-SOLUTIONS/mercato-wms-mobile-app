@@ -266,6 +266,58 @@ class WmsPutawayTasks extends Table with SyncMetadataColumns {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// `wms.task` — universal warehouse task (receiving, quality, picking,
+/// packing, dispatch, transfer). Pull + local `start` / `complete` /
+/// `report_exception`; contract `docs/wms-tasks-contract.md`. JSON fields are
+/// stored as text. Added in schema v5.
+@DataClassName('WmsTaskRow')
+@TableIndex(name: 'idx_wms_task_status', columns: {#status})
+@TableIndex(name: 'idx_wms_task_assigned', columns: {#assignedTo})
+class WmsTasks extends Table with SyncMetadataColumns {
+  @override
+  String get tableName => 'wms_task';
+
+  /// `receiving` `quality` `picking` `packing` `dispatch` `transfer`.
+  TextColumn get taskType => text()();
+
+  /// `open` `in_progress` `blocked` `awaiting_approval` `done` `cancelled`.
+  TextColumn get status => text().withDefault(const Constant('open'))();
+
+  /// Smaller = more urgent.
+  IntColumn get priority => integer().withDefault(const Constant(5))();
+  TextColumn get reference => text().withDefault(const Constant(''))();
+  TextColumn get warehouseId => text().nullable()();
+  TextColumn get assignedTo => text().nullable()();
+  TextColumn get sourceType => text().nullable()();
+  TextColumn get sourceId => text().nullable()();
+  TextColumn get sourceRef => text().nullable()();
+  TextColumn get parentTaskId => text().nullable()();
+
+  /// The plan (shape depends on `taskType`).
+  TextColumn get payload => text().map(const JsonMapConverter())();
+
+  /// What the operator sent (+ effects set by the server). The server never
+  /// returns signature strokes.
+  TextColumn get result => text().map(const JsonMapConverter()).nullable()();
+
+  /// Last reported problem.
+  TextColumn get exception => text().map(const JsonMapConverter()).nullable()();
+
+  /// Approval requirement / decision of the supervisor.
+  TextColumn get approval => text().map(const JsonMapConverter()).nullable()();
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get startedAt => dateTime().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+
+  /// Local only: the operator's unfinished run (scans, entries, signatures),
+  /// so leaving the screen or restarting the app loses nothing.
+  TextColumn get localDraft =>
+      text().map(const JsonMapConverter()).nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// `wms.stock_op` — one-off stock operation created on the device
 /// (`move`, `adjust`, `cycle_count`, `receive`). Push only; `id` doubles as
 /// the OM `referenceId`.

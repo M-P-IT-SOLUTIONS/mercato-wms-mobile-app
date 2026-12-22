@@ -113,6 +113,9 @@ class WmsDevice {
     db.wmsPutawayTasks,
   )..where((t) => t.id.equals(id))).getSingle();
 
+  Future<WmsTaskRow> wmsTask(String id) =>
+      (db.select(db.wmsTasks)..where((t) => t.id.equals(id))).getSingle();
+
   Future<WmsReceivingLineRow> line([String id = lineId]) => (db.select(
     db.wmsReceivingLines,
   )..where((t) => t.id.equals(id))).getSingle();

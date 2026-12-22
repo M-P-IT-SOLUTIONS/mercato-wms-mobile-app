@@ -7,6 +7,10 @@ import '../api/contract.dart';
 import '../api/sync_api.dart';
 import '../model/enums.dart';
 import '../wms/wms_entity_types.dart';
+import '../wms/wms_task_model.dart';
+import '../wms/wms_task_rules.dart';
+
+part 'fake_wms_server_tasks.dart';
 
 /// Feature ids checked by [FakeWmsServer] (the same names as in Open Mercato).
 abstract final class WmsPermission {
@@ -17,11 +21,32 @@ abstract final class WmsPermission {
   static const cycleCount = 'wms.cycle_count';
   static const manageAsn = 'wms.manage_asn';
 
-  /// A warehouse floor worker: works on tasks assigned to them.
-  static const operator = {view, adjustInventory, receiveInventory, cycleCount};
+  // Universal tasks (`wms_ops`, contract `docs/wms-tasks-contract.md` §8).
+  static const opsView = 'wms_ops.view';
+  static const opsCreate = 'wms_ops.create';
+  static const opsManage = 'wms_ops.manage';
+  static const opsApprove = 'wms_ops.approve';
+  static const opsExecute = 'wms_ops.execute';
 
-  /// A supervisor: additionally hands out and cancels putaway tasks.
-  static const manager = {...operator, managePutaway, manageAsn};
+  /// A warehouse floor worker: works on tasks assigned to them.
+  static const operator = {
+    view,
+    adjustInventory,
+    receiveInventory,
+    cycleCount,
+    opsExecute,
+  };
+
+  /// A supervisor: additionally hands out, cancels and approves tasks.
+  static const manager = {
+    ...operator,
+    managePutaway,
+    manageAsn,
+    opsView,
+    opsCreate,
+    opsManage,
+    opsApprove,
+  };
 }
 
 /// In-memory implementation of the WMS part of the sync contract
@@ -49,6 +74,14 @@ class FakeWmsServer {
   /// unassigned, as in Open Mercato (a supervisor hands them out). The demo
   /// sets it to the demo operator, so that there is no supervisor to wait for.
   String? assignNewPutawayTo;
+
+  /// Who follow-up tasks (quality after receiving, packing after picking) are
+  /// assigned to. `null` = unassigned (a supervisor hands them out).
+  String? assignNewTasksTo;
+
+  /// Dev switch `WMS_OPS_ALLOW_SELF_APPROVE`: the executor may approve their
+  /// own task (the "four eyes" rule is off).
+  bool allowSelfApprove = false;
 
   /// Number of operations actually executed (replays are not counted).
   int executedOps = 0;
@@ -127,7 +160,7 @@ class FakeWmsServer {
     final after = int.tryParse(cursor ?? '') ?? 0;
     final changed =
         (_records[type]?.values ?? const <_Rec>[])
-            .where((r) => r.seq > after)
+            .where((r) => r.seq > after && _visibleToUser(type, r))
             .toList()
           ..sort((a, b) => a.seq.compareTo(b.seq));
     final page = changed.take(limit).toList();
@@ -138,8 +171,20 @@ class FakeWmsServer {
     );
   }
 
+  /// Contract §9 / §11.6: a manager (`wms_ops.manage`) pulls every
+  /// `wms.task`, everybody else only the tasks assigned to them (plus the
+  /// ones just handed over to somebody else, so the phone drops them).
+  bool _visibleToUser(String type, _Rec r) {
+    if (type != WmsEntityTypes.task || _can(WmsPermission.opsManage)) {
+      return true;
+    }
+    return r.fields['assignedTo'] == userId ||
+        r.formerAssignees.contains(userId);
+  }
+
   RemoteRecord _remote(_Rec r) {
     final f = Map<String, dynamic>.of(r.fields);
+    if (r.fields.containsKey('taskType')) _stripStrokes(f);
     if (r.fields['quantityOnHand'] != null) {
       f['quantityAvailable'] =
           (r.fields['quantityOnHand'] as num) -
@@ -177,6 +222,7 @@ class FakeWmsServer {
     }
     final result = switch (op.entityType) {
       WmsEntityTypes.putawayTask => _putaway(op),
+      WmsEntityTypes.task => _task(op),
       WmsEntityTypes.receivingLine => _receivingLine(op),
       WmsEntityTypes.asn => _asn(op),
       WmsEntityTypes.stockOp => _stockOp(op),
@@ -532,6 +578,8 @@ class FakeWmsServer {
     double qty, {
     required String type,
     required String referenceId,
+    String referenceType = 'manual',
+    String? performer,
   }) {
     if (onHand(warehouse, from, variant, lot, serial) < qty) {
       return 'insufficient_stock';
@@ -548,6 +596,8 @@ class FakeWmsServer {
       qty: qty,
       type: type,
       referenceId: referenceId,
+      referenceType: referenceType,
+      performer: performer,
     );
     return null;
   }
@@ -569,6 +619,7 @@ class FakeWmsServer {
   );
 
   int _movementCounter = 0;
+  int _actSeq = 0;
 
   void _movement({
     required String warehouse,
@@ -580,6 +631,8 @@ class FakeWmsServer {
     required double qty,
     required String type,
     required String referenceId,
+    String referenceType = 'manual',
+    String? performer,
   }) {
     final id = 'mov-${++_movementCounter}';
     upsert(WmsEntityTypes.movement, id, {
@@ -591,9 +644,9 @@ class FakeWmsServer {
       'serialNumber': serial,
       'quantity': qty,
       'type': type,
-      'referenceType': 'manual',
+      'referenceType': referenceType,
       'referenceId': referenceId,
-      'performedBy': userId,
+      'performedBy': performer ?? userId,
       'performedAt': _clock.now().toUtc().toIso8601String(),
       'receivedAt': _clock.now().toUtc().toIso8601String(),
       'reason': null,
@@ -610,6 +663,9 @@ class _Rec {
   int seq;
   DateTime updatedAt;
   DateTime? deletedAt;
+
+  /// Users the task was assigned to before (they still get the updates).
+  final formerAssignees = <String>{};
 
   String get version => 'v$seq';
 }

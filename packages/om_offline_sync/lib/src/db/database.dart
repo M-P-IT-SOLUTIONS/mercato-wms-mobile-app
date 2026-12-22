@@ -32,6 +32,7 @@ part 'database.g.dart';
     WmsAsns,
     WmsReceivingLines,
     WmsPutawayTasks,
+    WmsTasks,
     WmsStockOps,
   ],
 )
@@ -43,8 +44,10 @@ class OfflineDatabase extends _$OfflineDatabase {
   ///     aligned with OM `CustomerComment`.
   /// v3: WMS tables (`wms_*`), see `docs/wms-sync-contract.md`.
   /// v4: `wms_putaway_tasks.created_at`, `result_movement_id`, `completed_at`.
+  /// v5: `wms_task` (universal warehouse tasks), see
+  ///     `docs/wms-tasks-contract.md`.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,6 +82,7 @@ class OfflineDatabase extends _$OfflineDatabase {
           wmsAsns,
           wmsReceivingLines,
           wmsPutawayTasks,
+          wmsTasks, // created in its current (v5) shape
           wmsStockOps,
         ]) {
           await m.createTable(table);
@@ -95,6 +99,15 @@ class OfflineDatabase extends _$OfflineDatabase {
         await m.addColumn(wmsPutawayTasks, wmsPutawayTasks.createdAt);
         await m.addColumn(wmsPutawayTasks, wmsPutawayTasks.resultMovementId);
         await m.addColumn(wmsPutawayTasks, wmsPutawayTasks.completedAt);
+      }
+      // From v3/v4 only: older upgrades created `wms_task` above.
+      if (from >= 3 && from < 5) {
+        await m.createTable(wmsTasks);
+        for (final index in allSchemaEntities.whereType<Index>()) {
+          if (index.entityName.startsWith('idx_wms_task_')) {
+            await m.createIndex(index);
+          }
+        }
       }
     },
   );

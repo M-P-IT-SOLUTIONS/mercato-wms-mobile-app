@@ -166,6 +166,12 @@ String describeOpError(String? code, String? message) {
   if (raw.contains('putaway_quantity_exceeds_task')) {
     return 'Ilość przekracza ilość zadania.';
   }
+  if (raw.contains('signature')) {
+    return 'Podpis jest nieprawidłowy lub go brakuje: ${message ?? ''}';
+  }
+  if (raw.contains('four_eyes') || raw.contains('self_approve')) {
+    return 'Zadania nie może zatwierdzić jego wykonawca.';
+  }
   return switch (code) {
     'FORBIDDEN' => 'Brak uprawnień do tej operacji.',
     'READ_ONLY_ENTITY' || 'UNSUPPORTED_OP' => 'Operacja nie jest dostępna.',

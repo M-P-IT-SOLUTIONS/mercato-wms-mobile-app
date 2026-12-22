@@ -4,6 +4,7 @@ import 'package:om_offline_sync/om_offline_sync.dart';
 import 'package:wms_mobile/app/app_config.dart';
 import 'package:wms_mobile/app/app_services.dart';
 import 'package:wms_mobile/app/connectivity_monitor.dart';
+import 'package:wms_mobile/app/demo_data.dart';
 import 'package:wms_mobile/app/session_store.dart';
 
 AppConfig _config() => const AppConfig(
@@ -48,9 +49,14 @@ void main() {
     expect(directory.warehouses, hasLength(2));
     expect(directory.findSku('5901234500018')?.sku, 'SRB-M8');
     expect(directory.findLocationByCode('a-01-01'), isNotNull);
-    final stats = await services.queries.loadDashboard();
+    final stats = await services.queries.loadDashboard(userId: demoUserId);
     expect(stats.expectedAsns, 3);
-    expect(stats.openPutaway, 4); // 3 of the operator + 1 of a colleague
+    // Only the operator's own tasks count (a colleague's putaway task and
+    // transfer are excluded): 3 putaway + 6 universal tasks.
+    expect(stats.openPutaway, 3);
+    expect(stats.myActiveTasks, 9);
+    expect(stats.myAttentionTasks, 0);
+    expect((await services.queries.loadDashboard()).myActiveTasks, 0);
     expect(stats.lowStockSkus, greaterThan(0));
     expect(stats.expiringLots, greaterThan(0));
   });

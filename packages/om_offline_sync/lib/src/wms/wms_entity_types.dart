@@ -10,6 +10,9 @@ abstract final class WmsEntityTypes {
   static const asn = 'wms.asn';
   static const receivingLine = 'wms.receiving_line';
   static const putawayTask = 'wms.putaway_task';
+
+  /// Universal warehouse task (`docs/wms-tasks-contract.md`).
+  static const task = 'wms.task';
   static const movement = 'wms.movement';
   static const stockOp = 'wms.stock_op';
 }
@@ -22,6 +25,10 @@ abstract final class WmsCommand {
   static const cancel = 'cancel';
   static const receive = 'receive';
   static const close = 'close';
+  static const reportException = 'report_exception';
+  static const approve = 'approve';
+  static const reject = 'reject';
+  static const reopen = 'reopen';
 }
 
 /// `payload.kind` of `wms.stock_op`.

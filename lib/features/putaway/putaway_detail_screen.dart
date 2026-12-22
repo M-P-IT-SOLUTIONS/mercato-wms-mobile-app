@@ -6,11 +6,12 @@ import '../../app/app_services.dart';
 import '../../app/auth_service.dart';
 import '../../app/directory_controller.dart';
 import '../../ui/formatting.dart';
+import '../../ui/task_labels.dart';
+import '../../ui/terminal_widgets.dart';
 import '../../ui/widgets.dart';
 import '../scan/pickers.dart';
 import '../scan/scanner_page.dart';
 import '../sync/entity_sync_banner.dart';
-import 'putaway_list_screen.dart' show putawayStatusColor;
 import 'putaway_scan_validator.dart';
 
 /// One putaway task as a guided run for a warehouse terminal:
@@ -222,7 +223,7 @@ class _PutawayDetailScreenState extends State<PutawayDetailScreen> {
               else if (t.status == PutawayStatus.open)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-                  child: _BigButton(
+                  child: BigButton(
                     icon: Icons.play_arrow,
                     label: 'Rozpocznij',
                     onPressed: _busy ? null : () => _start(services, t.id),
@@ -234,7 +235,7 @@ class _PutawayDetailScreenState extends State<PutawayDetailScreen> {
                   !(active && mine && t.status != PutawayStatus.open))
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: _Message(text: _error!, ok: false),
+                  child: ScanMessage(text: _error!, ok: false),
                 ),
             ],
           ),
@@ -269,13 +270,13 @@ class _PutawayDetailScreenState extends State<PutawayDetailScreen> {
     return [
       _StepBar(current: step),
       if (_productOk)
-        _DoneTile(
+        DoneTile(
           'Towar',
           '${directory.skuName(t.catalogVariantId)} (${directory.skuCode(t.catalogVariantId)})',
         ),
       if (_sourceOk)
-        _DoneTile('Źródło', directory.locationCode(t.sourceLocationId)),
-      if (_target != null) _DoneTile('Cel', _target!.code),
+        DoneTile('Źródło', directory.locationCode(t.sourceLocationId)),
+      if (_target != null) DoneTile('Cel', _target!.code),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Column(
@@ -314,7 +315,7 @@ class _PutawayDetailScreenState extends State<PutawayDetailScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: _BigButton(
+                    child: BigButton(
                       icon: Icons.photo_camera_outlined,
                       label: 'Kamera',
                       tonal: true,
@@ -323,7 +324,7 @@ class _PutawayDetailScreenState extends State<PutawayDetailScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _BigButton(
+                    child: BigButton(
                       icon: Icons.check,
                       label: 'Zatwierdź',
                       onPressed: () => _onCode(_scan.text, t, directory),
@@ -369,7 +370,7 @@ class _PutawayDetailScreenState extends State<PutawayDetailScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              _BigButton(
+              BigButton(
                 icon: Icons.task_alt,
                 label: 'Zakończ',
                 onPressed: _busy ? null : () => _finish(services, t),
@@ -377,11 +378,11 @@ class _PutawayDetailScreenState extends State<PutawayDetailScreen> {
             ],
             if (_info != null && _error == null) ...[
               const SizedBox(height: 12),
-              _Message(text: _info!, ok: true),
+              ScanMessage(text: _info!, ok: true),
             ],
             if (_error != null) ...[
               const SizedBox(height: 12),
-              _Message(text: _error!, ok: false),
+              ScanMessage(text: _error!, ok: false),
             ],
           ],
         ),
@@ -391,82 +392,6 @@ class _PutawayDetailScreenState extends State<PutawayDetailScreen> {
 }
 
 // ----------------------------------------------------------------- parts --
-
-class _BigButton extends StatelessWidget {
-  const _BigButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.tonal = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
-  final bool tonal;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = FilledButton.styleFrom(
-      minimumSize: const Size.fromHeight(64),
-      textStyle: Theme.of(context).textTheme.titleLarge,
-    );
-    final iconWidget = Icon(icon, size: 28);
-    final text = Text(label);
-    return tonal
-        ? FilledButton.tonalIcon(
-            style: style,
-            onPressed: onPressed,
-            icon: iconWidget,
-            label: text,
-          )
-        : FilledButton.icon(
-            style: style,
-            onPressed: onPressed,
-            icon: iconWidget,
-            label: text,
-          );
-  }
-}
-
-/// Unambiguous OK (green, check) / error (red, cross) message.
-class _Message extends StatelessWidget {
-  const _Message({required this.text, required this.ok});
-
-  final String text;
-  final bool ok;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final bg = ok ? Colors.green.shade100 : scheme.errorContainer;
-    final fg = ok ? Colors.green.shade900 : scheme.onErrorContainer;
-    return Container(
-      key: ValueKey(ok ? 'scan-ok' : 'scan-error'),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(ok ? Icons.check_circle : Icons.cancel, color: fg, size: 28),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: fg,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _TaskSummary extends StatelessWidget {
   const _TaskSummary({required this.task, required this.directory});
@@ -523,8 +448,8 @@ class _TaskSummary extends StatelessWidget {
                 spacing: 8,
                 children: [
                   StatusPill(
-                    putawayStatusLabel(task.status),
-                    color: putawayStatusColor(theme.colorScheme, task.status),
+                    taskStatusLabel(task.status),
+                    color: taskStatusColor(theme.colorScheme, task.status),
                   ),
                   StatusPill(
                     'Priorytet ${task.priority}',
@@ -585,38 +510,6 @@ class _StepBar extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DoneTile extends StatelessWidget {
-  const _DoneTile(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-    child: Row(
-      children: [
-        Icon(Icons.check_circle, color: Colors.green.shade700),
-        const SizedBox(width: 8),
-        Text(
-          '$label: ',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: Theme.of(context).colorScheme.outline,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 /// State of a finished task: done and confirmed, waiting for the server,

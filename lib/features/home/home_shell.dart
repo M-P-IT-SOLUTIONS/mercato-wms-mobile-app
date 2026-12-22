@@ -3,11 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../dashboard/dashboard_screen.dart';
 import '../inventory/stock_screen.dart';
-import '../putaway/putaway_list_screen.dart';
 import '../receiving/asn_list_screen.dart';
 import '../settings/more_screen.dart';
 import '../sync/sync_controller.dart';
 import '../sync/sync_status_bar.dart';
+import '../tasks/task_list_screen.dart';
 
 /// Bottom navigation + the sync status banner on every tab.
 class HomeShell extends StatefulWidget {
@@ -28,7 +28,7 @@ class _HomeShellState extends State<HomeShell> {
     final tabs = <Widget>[
       DashboardScreen(onNavigate: goTo),
       const AsnListScreen(),
-      const PutawayListScreen(),
+      const TaskListScreen(),
       const StockScreen(),
       const MoreScreen(),
     ];
@@ -62,9 +62,9 @@ class _HomeShellState extends State<HomeShell> {
             label: 'Przyjęcia',
           ),
           const NavigationDestination(
-            icon: Icon(Icons.shelves),
-            selectedIcon: Icon(Icons.shelves),
-            label: 'Odkładanie',
+            icon: Icon(Icons.assignment_outlined),
+            selectedIcon: Icon(Icons.assignment),
+            label: 'Zadania',
           ),
           const NavigationDestination(
             icon: Icon(Icons.inventory_2_outlined),
